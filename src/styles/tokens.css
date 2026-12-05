@@ -593,6 +593,12 @@ select {
   border-radius: var(--radius-lg);
   padding: 0 24px;
   overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.data-table-card::-webkit-scrollbar {
+  display: none;
 }
 
 .data-table-head {
@@ -1009,12 +1015,3 @@ button:disabled {
   }
 }
 
-/* Keep the overview canvas clean while preserving normal page scrolling. */
-html {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-
-html::-webkit-scrollbar {
-  display: none;
-}
