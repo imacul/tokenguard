@@ -1008,3 +1008,13 @@ button:disabled {
     padding: 18px;
   }
 }
+
+/* Keep the overview canvas clean while preserving normal page scrolling. */
+html {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar {
+  display: none;
+}
