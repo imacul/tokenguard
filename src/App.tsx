@@ -18,7 +18,6 @@ import type {
   HistoryEntry,
   InvestigationErrorKind,
   NavTab,
-  ThemeMode,
   TokenReport,
 } from './types/tokenguard';
 
@@ -97,7 +96,7 @@ export default function App() {
   const timerRef = useRef<number | null>(null);
 
   useEffect(() => {
-    document.documentElement.dataset.theme = settings.theme as ThemeMode;
+    document.documentElement.dataset.theme = settings.theme;
     try {
       window.localStorage.setItem('tokenguard:settings', JSON.stringify(settings));
     } catch {
