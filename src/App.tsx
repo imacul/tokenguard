@@ -279,6 +279,7 @@ export default function App() {
         <div className="workspace-inner">
           <TopBar
             crumb={screen === 'workspace' ? PAGE_LABELS[activeTab] : 'Workspace / Token investigation'}
+            rightLabel={screen === 'report' ? 'Live investigation' : 'Read-only workspace'}
           />
           {renderWorkspace()}
           <Footer onOpenModal={setModal} />
