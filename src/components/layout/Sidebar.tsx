@@ -53,8 +53,8 @@ export function Sidebar({ activeTab, onNavigate }: SidebarProps) {
       </div>
 
       <div className="sidebar-workspace-meta">
-        <span className="sidebar-workspace-overline">ILLUSTRATIVE WORKSPACE</span>
-        <span className="sidebar-workspace-sub">Read-only intelligence</span>
+        <span className="sidebar-workspace-overline">TOKENGUARD WORKSPACE</span>
+        <span className="sidebar-workspace-sub">Live, read-only analysis</span>
       </div>
     </aside>
   );
