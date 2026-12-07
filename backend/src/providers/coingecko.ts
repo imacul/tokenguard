@@ -8,6 +8,7 @@ export interface CoinGeckoTokenEvidence {
   priceChange24hPct: number | null;
   liquidityUsd: number | null;
   poolAddress: string | null;
+  dataWarnings: string[];
   observedAt: string;
   source: string;
 }
@@ -56,24 +57,47 @@ export async function fetchCoinGeckoToken(
   const infoRoot = asRecord(infoPayload);
   const infoData = asRecord(infoRoot?.data);
   const infoAttributes = asRecord(infoData?.attributes) ?? {};
+  const relationships = asRecord(tokenData?.relationships);
+  const topPoolsRelationship = asRecord(relationships?.top_pools);
+  const topPoolRefs = Array.isArray(topPoolsRelationship?.data) ? topPoolsRelationship.data : [];
+  const topPoolId = asRecord(topPoolRefs[0])?.id;
   const included = Array.isArray(tokenRoot?.included) ? tokenRoot.included : [];
-  const pool = included
-    .map(asRecord)
-    .find((item) => item?.type === 'pool') ?? null;
+  const pool = typeof topPoolId === 'string'
+    ? included.map(asRecord).find((item) => item?.type === 'pool' && item.id === topPoolId) ?? null
+    : null;
   const poolAttributes = asRecord(pool?.attributes) ?? {};
   const priceChange = asRecord(attributes.price_change_percentage);
   const volume = asRecord(attributes.volume_usd);
+  const priceUsd = asNumber(attributes.price_usd);
+  const rawMarketCap = asNumber(attributes.market_cap_usd);
+  const fdvUsd = asNumber(attributes.fdv_usd);
+  const dataWarnings: string[] = [];
+
+  // Market cap should not exceed FDV for the same asset and observation.
+  // Preserve the source value only when it passes this basic consistency check.
+  const marketCapUsd = rawMarketCap !== null && fdvUsd !== null && rawMarketCap > fdvUsd * 1.02
+    ? (dataWarnings.push('CoinGecko market cap exceeded FDV; market cap withheld pending validation.'), null)
+    : rawMarketCap;
+
+  if (topPoolRefs.length > 0 && !pool) {
+    dataWarnings.push('The top-pool relationship was returned, but its pool details were not included.');
+  }
 
   return {
-    name: typeof infoAttributes.name === 'string' ? infoAttributes.name : null,
-    symbol: typeof infoAttributes.symbol === 'string' ? infoAttributes.symbol : null,
-    priceUsd: asNumber(attributes.price_usd),
-    marketCapUsd: asNumber(attributes.market_cap_usd),
-    fdvUsd: asNumber(attributes.fdv_usd),
+    name: typeof attributes.name === 'string'
+      ? attributes.name
+      : typeof infoAttributes.name === 'string' ? infoAttributes.name : null,
+    symbol: typeof attributes.symbol === 'string'
+      ? attributes.symbol
+      : typeof infoAttributes.symbol === 'string' ? infoAttributes.symbol : null,
+    priceUsd,
+    marketCapUsd,
+    fdvUsd,
     volume24hUsd: asNumber(volume?.h24),
     priceChange24hPct: asNumber(priceChange?.h24),
-    liquidityUsd: asNumber(poolAttributes.reserve_in_usd),
-    poolAddress: typeof poolAttributes.address === 'string' ? poolAttributes.address : null,
+    liquidityUsd: pool ? asNumber(poolAttributes.reserve_in_usd) : null,
+    poolAddress: pool && typeof poolAttributes.address === 'string' ? poolAttributes.address : null,
+    dataWarnings,
     observedAt: new Date().toISOString(),
     source: 'CoinGecko / GeckoTerminal Onchain API',
   };
