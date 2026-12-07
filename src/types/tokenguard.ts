@@ -82,6 +82,7 @@ export interface TokenReport {
   contractSourceNote: string;
   market: {
     marketCapUsd: number | null;
+    fullyDilutedValuationUsd: number | null;
     volume24hUsd: number | null;
     priceUsd: number | null;
     priceChange7dPct: number | null;
