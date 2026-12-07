@@ -46,7 +46,7 @@ export function InvestigationReportPage({ report, currency, timestampMode, onBac
           <button className="btn-ghost-link" onClick={copyMint}>{copied ? <Check size={13} /> : <Copy size={13} />}{copied ? 'Copied' : 'Copy mint'}</button>
         </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
-          <StatusBadge status={report.isPartial ? 'unknown' : report.classification} label={report.verdictHeadline} />
+          <StatusBadge status={report.classification} label={report.verdictHeadline} />
           <span style={{ fontSize: 12, color: 'var(--muted)' }}>{report.isPartial ? 'Partial report — some evidence unavailable' : 'Live provider response'}</span>
         </div>
         <p className="muted-copy">{report.verdictSummary}</p>
