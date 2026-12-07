@@ -131,7 +131,7 @@ export async function inspectSolanaMint(
   let largestAccountsSharePct: number | null = null;
   let largestAccountsStatus: SolanaMintEvidence['largestAccountsStatus'] = 'unavailable';
   let largestAccountsError: string | null = null;
-  let largestAccountsSource = rpcUrl;
+  let largestAccountsSource = (() => { try { return new URL(rpcUrl).hostname; } catch { return 'Configured Solana RPC'; } })();
 
   try {
     let largest;
@@ -141,9 +141,10 @@ export async function inspectSolanaMint(
       const primaryMessage = primaryError instanceof Error ? primaryError.message : 'Primary RPC failed.';
       // Helius has returned a malformed "10,000,000 pubkeys" error for this standard
       // one-mint request. Retry this single read-only method against Solana's public RPC.
-      if (!/10000000 pubkeys|10,000,000 pubkeys/i.test(primaryMessage)) throw primaryError;
+      if (!/10000000 pubkeys|10,000,000 pubkeys|HTTP 429/i.test(primaryMessage)) throw primaryError;
+      largestAccountsSource = 'Solana public RPC fallback attempted';
       largest = await fetchLargestAccounts(mint, supply, PUBLIC_SOLANA_RPC);
-      largestAccountsSource = PUBLIC_SOLANA_RPC;
+      largestAccountsSource = 'Solana public RPC';
     }
     largestTokenAccounts = largest.accounts;
     largestAccountsSharePct = largest.sharePct;
@@ -165,6 +166,6 @@ export async function inspectSolanaMint(
     largestAccountsError,
     largestAccountsSource,
     observedAt: new Date().toISOString(),
-    source: rpcUrl,
+    source: (() => { try { return new URL(rpcUrl).hostname; } catch { return 'Configured Solana RPC'; } })(),
   };
 }
