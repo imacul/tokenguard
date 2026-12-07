@@ -110,6 +110,7 @@ export default async function handler(request: ApiRequest, response: ApiResponse
             priceChange24hPct: market.priceChange24hPct,
             topPoolLiquidityUsd: market.liquidityUsd,
             topPoolAddress: market.poolAddress,
+            dataWarnings: market.dataWarnings,
             source: market.source,
             observedAt: market.observedAt,
           }
@@ -124,12 +125,15 @@ export default async function handler(request: ApiRequest, response: ApiResponse
         combinedSharePct: solana.largestAccountsStatus === 'available' ? solana.largestAccountsSharePct : null,
         reason: solana.largestAccountsError,
         warning: 'This is not a complete unique-holder distribution.',
-        source: 'Solana RPC',
+        source: solana.largestAccountsSource,
         observedAt: solana.observedAt,
       },
       findings,
       sources: [
         { name: 'Solana RPC', observedAt: solana.observedAt },
+        ...(solana.largestAccountsSource !== environment.solanaRpcUrl
+          ? [{ name: 'Solana public RPC (largest accounts fallback)', observedAt: solana.observedAt }]
+          : []),
         ...(market ? [{ name: market.source, observedAt: market.observedAt }] : []),
       ],
     });
