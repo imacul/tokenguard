@@ -45,6 +45,7 @@ export interface SecurityFinding {
   title: string;
   description: string;
   observedLine: string;
+  evidenceDetails?: string;
   thresholdLine: string;
   methodLine: string;
   excludesLine?: string;
