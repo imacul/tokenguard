@@ -87,10 +87,12 @@ function toReport(data: ApiInvestigation): TokenReport {
     symbol: data.token.symbol || '—',
     network: 'Solana Mainnet',
     classification: classificationResult,
-    verdictHeadline: data.status === 'partial' ? 'Partial evidence' : classificationResult === 'no_issue' ? 'No flagged issue in checks performed' : classificationResult === 'unknown' ? 'Insufficient evidence' : classificationResult === 'high_risk' ? 'High-priority warning' : 'Review required',
+    verdictHeadline: data.status === 'partial' ? 'Partial evidence' : classificationResult === 'no_issue' ? 'No flagged issue in checks performed' : classificationResult === 'unknown' ? 'Insufficient evidence' : classificationResult === 'high_risk' ? 'High-priority warning' : 'Active permissions found',
     verdictSummary: data.status === 'partial'
       ? 'This report contains verified observations, but market data was unavailable. Missing evidence is not a clean result.'
-      : 'This report summarizes the observations retrieved from the listed sources. It is not a safety certification or a prediction.',
+      : hasRiskSignal
+        ? 'One or more token permissions are active. These permissions can affect token holders, but their presence alone does not prove malicious activity. Review the evidence before interacting.'
+        : 'No flagged issue was found in the checks performed. This is not a safety certification or a prediction.',
     evaluatedChecks: findings.length,
     counts,
     snapshotUtc: data.generatedAt,
