@@ -131,8 +131,8 @@ export default async function handler(request: ApiRequest, response: ApiResponse
       findings,
       sources: [
         { name: 'Solana RPC', observedAt: solana.observedAt },
-        ...(solana.largestAccountsSource !== environment.solanaRpcUrl
-          ? [{ name: 'Solana public RPC (largest accounts fallback)', observedAt: solana.observedAt }]
+        ...(solana.largestAccountsSource.startsWith('Solana public RPC')
+          ? [{ name: solana.largestAccountsSource, observedAt: solana.observedAt }]
           : []),
         ...(market ? [{ name: market.source, observedAt: market.observedAt }] : []),
       ],
