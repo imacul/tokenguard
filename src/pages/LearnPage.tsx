@@ -1,17 +1,14 @@
 import { ArrowRight } from 'lucide-react';
 import { LEARN_ARTICLES } from '../data/learnArticles';
-import { AURORA_MINT } from '../data/mockTokens';
 
 interface LearnPageProps {
   selectedSlug: string | null;
   onSelectArticle: (slug: string | null) => void;
-  onInvestigateSample: (mint: string) => void;
 }
 
 export function LearnPage({
   selectedSlug,
   onSelectArticle,
-  onInvestigateSample,
 }: LearnPageProps) {
   const activeArticle = selectedSlug
     ? LEARN_ARTICLES.find((a) => a.slug === selectedSlug) ?? LEARN_ARTICLES[0]
@@ -79,14 +76,6 @@ export function LearnPage({
             <p className="muted-copy" style={{ fontSize: 12 }}>
               See how these checks look inside a full Solana token report.
             </p>
-            <button
-              type="button"
-              className="btn-primary btn-primary-md"
-              onClick={() => onInvestigateSample(AURORA_MINT)}
-            >
-              <span>Inspect AURORA sample</span>
-              <ArrowRight size={15} />
-            </button>
           </aside>
         </div>
       </>
@@ -134,13 +123,6 @@ export function LearnPage({
             >
               <span>Read guide</span>
               <ArrowRight size={16} />
-            </button>
-            <button
-              type="button"
-              className="btn-secondary"
-              onClick={() => onInvestigateSample(AURORA_MINT)}
-            >
-              Investigate Token
             </button>
           </div>
         </div>
