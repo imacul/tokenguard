@@ -23,6 +23,7 @@ export function InvestigationReportPage({ report, currency, timestampMode, onBac
   const metrics = [
     ['Price', valueOrUnknown(report.market.priceUsd, (n) => formatPrice(n, currency))],
     ['Market cap', valueOrUnknown(report.market.marketCapUsd, (n) => formatCompactCurrency(n, currency))],
+    ['Fully diluted valuation', valueOrUnknown(report.market.fullyDilutedValuationUsd, (n) => formatCompactCurrency(n, currency))],
     ['24h volume', valueOrUnknown(report.market.volume24hUsd, (n) => formatCompactCurrency(n, currency))],
     ['Top indexed pool liquidity', valueOrUnknown(report.market.liquidityUsd, (n) => formatCompactCurrency(n, currency))],
   ];
@@ -73,20 +74,13 @@ export function InvestigationReportPage({ report, currency, timestampMode, onBac
         </div>
       </section>
 
-      <section className="card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}><h2 className="section-title">Holder account evidence</h2><StatusBadge status={report.market.top10HoldersPct === null ? 'unknown' : 'warning'} /></div>
-        {report.market.top10HoldersPct === null
-          ? <p className="muted-copy">Largest token-account data was unavailable. Holder concentration has not been assessed. Missing data is not evidence of low concentration.</p>
-          : <><strong>{report.market.top10HoldersPct.toFixed(2)}% combined share across returned largest token accounts</strong><p className="muted-copy" style={{ fontSize: 12 }}>This is not the top 10 unique-wallet distribution. One wallet may control multiple token accounts; pool accounts can distort the result.</p></>}
-      </section>
-
       <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <h2 className="section-title">Findings and evidence</h2>
         {report.findings.map((finding) => <div className="finding-card" key={finding.id} style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
           <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}><StatusBadge status={finding.severity} /><strong>{finding.title}</strong></div>
           <p className="muted-copy" style={{ fontSize: 13 }}>{finding.description}</p>
           <div className="mono" style={{ fontSize: 11, overflowWrap: 'anywhere' }}>{finding.observedLine}</div>
-          <div className="muted-copy" style={{ fontSize: 11 }}>{finding.methodLine} · {finding.provenance}</div>
+          <details style={{ fontSize: 11, color: 'var(--muted)' }}><summary style={{ cursor: 'pointer' }}>Evidence details</summary><div className="mono" style={{ marginTop: 8, overflowWrap: 'anywhere' }}>{finding.methodLine}</div><div style={{ marginTop: 4 }}>{finding.provenance}</div></details>
           <div className="muted-copy" style={{ fontSize: 10 }}>Observed {formatTimestamp(finding.observedAtUtc, timestampMode)}</div>
         </div>)}
       </section>
