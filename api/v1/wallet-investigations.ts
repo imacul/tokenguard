@@ -35,7 +35,8 @@ export default async function handler(request: ApiRequest, response: ApiResponse
   const observedAt = new Date().toISOString();
 
   try {
-    const results = await Promise.all(TOKEN_PROGRAMS.map(async (program) => {
+    const programsToQuery = mint ? [TOKEN_PROGRAMS[0]] : TOKEN_PROGRAMS;
+    const results = await Promise.all(programsToQuery.map(async (program) => {
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 10000);
       try {
