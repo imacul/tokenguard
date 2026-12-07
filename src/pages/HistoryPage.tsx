@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ChevronRight, History, Search } from 'lucide-react';
 import type { HistoryEntry, RiskClassification, TimestampMode } from '../types/tokenguard';
-import { AURORA_MINT } from '../data/mockTokens';
 import { formatTimestamp } from '../utils/formatters';
 import { StatusBadge } from '../components/ui/StatusBadge';
 import { TokenAvatar } from '../components/ui/TokenAvatar';
@@ -102,20 +101,13 @@ export function HistoryPage({
               <button type="button" className="btn-primary btn-primary-md" onClick={onGoHome}>
                 Investigate a token
               </button>
-              <button
-                type="button"
-                className="btn-secondary"
-                onClick={() => onSelectToken(AURORA_MINT)}
-              >
-                Open AURORA sample
-              </button>
             </div>
           </div>
 
           <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             <h3 className="section-title">Your history is empty</h3>
             <p className="muted-copy">
-              Saved investigations will appear here only when history is enabled in Settings.
+              Only real investigations are saved here when history is enabled in Settings.
               {!saveHistoryEnabled && ' (Currently disabled.)'}
             </p>
             <button type="button" className="btn-ghost-link" onClick={onGoSettings}>
