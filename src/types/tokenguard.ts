@@ -81,10 +81,10 @@ export interface TokenReport {
   contractChecks: ContractCheck[];
   contractSourceNote: string;
   market: {
-    marketCapUsd: number;
-    volume24hUsd: number;
-    priceUsd: number;
-    priceChange7dPct: number;
+    marketCapUsd: number | null;
+    volume24hUsd: number | null;
+    priceUsd: number | null;
+    priceChange7dPct: number | null;
     circulatingSupply: string;
     liquidityUsd: number | null;
     liquidityToMcapPct: number | null;
