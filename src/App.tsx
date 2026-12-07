@@ -12,6 +12,8 @@ import { InvestigationReportPage } from './pages/InvestigationReportPage';
 import { LoadingPage } from './pages/LoadingPage';
 import { ErrorStatePage } from './pages/ErrorStatePage';
 import { investigateToken, type InvestigationResult } from './services/investigationClient';
+import { investigateWallet, type WalletInvestigation } from './services/walletInvestigationClient';
+import { WalletInvestigationPage } from './pages/WalletInvestigationPage';
 import type {
   AppSettings,
   HistoryEntry,
@@ -20,7 +22,7 @@ import type {
   TokenReport,
 } from './types/tokenguard';
 
-type Screen = 'workspace' | 'loading' | 'report' | 'error';
+type Screen = 'workspace' | 'loading' | 'report' | 'wallet-report' | 'error';
 type ModalTopic = 'privacy' | 'terms' | 'status';
 
 const DEFAULT_SETTINGS: AppSettings = {
@@ -85,6 +87,7 @@ export default function App() {
     readStoredValue<HistoryEntry[]>('tokenguard:history', []).filter((item) => !item.isIllustrative),
   );
   const [report, setReport] = useState<TokenReport | null>(null);
+  const [walletReport, setWalletReport] = useState<WalletInvestigation | null>(null);
   const [error, setError] = useState<{
     kind: InvestigationErrorKind;
     mint: string;
@@ -164,6 +167,22 @@ export default function App() {
     showResult(result);
   };
 
+  const handleInvestigateWallet = async (wallet: string, mint?: string) => {
+    setReport(null);
+    setWalletReport(null);
+    setError(null);
+    setActiveTab('home');
+    setScreen('loading');
+    try {
+      const result = await investigateWallet(wallet, mint);
+      setWalletReport(result);
+      setScreen('wallet-report');
+    } catch (error) {
+      window.alert(error instanceof Error ? error.message : 'Wallet investigation failed.');
+      setScreen('workspace');
+    }
+  };
+
   const handleInvestigate = (input: string) => {
     const trimmed = input.trim();
     setTargetMint(trimmed);
@@ -195,6 +214,10 @@ export default function App() {
           onCompleteEarly={() => void completeInvestigation(targetMint)}
         />
       );
+    }
+
+    if (screen === 'wallet-report' && walletReport) {
+      return <WalletInvestigationPage report={walletReport} onBack={() => { setWalletReport(null); setScreen('workspace'); }} />;
     }
 
     if (screen === 'report' && report) {
@@ -261,6 +284,7 @@ export default function App() {
             history={history}
             timestampMode={settings.timestampMode}
             onInvestigate={handleInvestigate}
+            onInvestigateWallet={handleInvestigateWallet}
             onOpenHistory={() => navigate('history')}
             onOpenLearn={(slug) => {
               setActiveTab('learn');
@@ -279,7 +303,7 @@ export default function App() {
       <main className="main-workspace">
         <div className="workspace-inner">
           <TopBar
-            crumb={screen === 'workspace' ? PAGE_LABELS[activeTab] : 'Workspace / Token investigation'}
+            crumb={screen === 'workspace' ? PAGE_LABELS[activeTab] : screen === 'wallet-report' ? 'Workspace / Wallet investigation' : 'Workspace / Token investigation'}
             rightLabel={screen === 'report' ? 'Live investigation' : 'Read-only workspace'}
           />
           {renderWorkspace()}
