@@ -77,9 +77,10 @@ function readStoredValue<T>(key: string, fallback: T): T {
 export default function App() {
   const [activeTab, setActiveTab] = useState<NavTab>('home');
   const [screen, setScreen] = useState<Screen>('workspace');
-  const [settings, setSettings] = useState<AppSettings>(() =>
-    readStoredValue('tokenguard:settings', DEFAULT_SETTINGS),
-  );
+  const [settings, setSettings] = useState<AppSettings>(() => {
+    const stored = readStoredValue<AppSettings>('tokenguard:settings', DEFAULT_SETTINGS);
+    return { ...stored, timestampMode: stored.timestampMode === 'UTC' ? 'Local' : stored.timestampMode };
+  });
   const [history, setHistory] = useState<HistoryEntry[]>(() =>
     readStoredValue<HistoryEntry[]>('tokenguard:history', []).filter((item) => !item.isIllustrative),
   );
