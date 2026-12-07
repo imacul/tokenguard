@@ -1,14 +1,12 @@
 import { useState } from 'react';
-import { ArrowRight, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import type { AppSettings, DisplayCurrency, ThemeMode, TimestampMode } from '../types/tokenguard';
-import { AURORA_MINT } from '../data/mockTokens';
 
 interface SettingsPageProps {
   settings: AppSettings;
   historyCount: number;
   onUpdateSettings: (patch: Partial<AppSettings>) => void;
   onClearHistory: () => void;
-  onInvestigateSample: (mint: string) => void;
   onOpenModal: (topic: 'privacy' | 'terms' | 'status') => void;
 }
 
@@ -17,7 +15,6 @@ export function SettingsPage({
   historyCount,
   onUpdateSettings,
   onClearHistory,
-  onInvestigateSample,
   onOpenModal,
 }: SettingsPageProps) {
   const [clearedMsg, setClearedMsg] = useState(false);
@@ -151,14 +148,6 @@ export function SettingsPage({
                   signature.
                 </div>
               </div>
-              <button
-                type="button"
-                className="btn-secondary"
-                onClick={() => onInvestigateSample(AURORA_MINT)}
-              >
-                <span>View report</span>
-                <ArrowRight size={15} />
-              </button>
             </div>
           </div>
 
@@ -210,9 +199,9 @@ export function SettingsPage({
             <hr className="divider" />
 
             <div>
-              <div style={{ fontSize: 13, fontWeight: 500 }}>Illustrative data</div>
+              <div style={{ fontSize: 13, fontWeight: 500 }}>Live data availability</div>
               <div style={{ fontSize: 12, color: 'var(--muted)' }}>
-                Frontend preview uses illustrative snapshots until the backend API is connected.
+                Reports use live provider responses. Any unavailable fields are labelled as unavailable.
               </div>
             </div>
           </div>
