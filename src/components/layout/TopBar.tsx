@@ -3,7 +3,7 @@ interface TopBarProps {
   rightLabel?: string;
 }
 
-export function TopBar({ crumb, rightLabel = 'Live read-only analysis' }: TopBarProps) {
+export function TopBar({ crumb, rightLabel = 'Read-only workspace' }: TopBarProps) {
   return (
     <div className="top-bar">
       <span className="top-bar-crumb">{crumb}</span>
