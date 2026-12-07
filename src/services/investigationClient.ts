@@ -53,7 +53,10 @@ function toReport(data: ApiInvestigation): TokenReport {
     severity: classification(finding.severity),
     title: finding.title,
     description: finding.explanation,
-    observedLine: finding.evidence ? `OBSERVED  ${JSON.stringify(finding.evidence)}` : 'OBSERVED  See source evidence',
+    observedLine: finding.id === 'mint-authority' && typeof finding.evidence?.mintAuthority === 'string' ? `Authority address: ${finding.evidence.mintAuthority}`
+      : finding.id === 'freeze-authority' && typeof finding.evidence?.freezeAuthority === 'string' ? `Authority address: ${finding.evidence.freezeAuthority}`
+        : 'See advanced evidence details',
+    evidenceDetails: finding.evidence ? JSON.stringify(finding.evidence, null, 2) : undefined,
     thresholdLine: 'INTERPRETATION  Descriptive evidence; no safety guarantee',
     methodLine: `METHOD  ${finding.source}`,
     provenance: finding.source,
@@ -98,7 +101,7 @@ function toReport(data: ApiInvestigation): TokenReport {
     contractChecks: [
       { id: 'mint-authority', title: 'Mint authority', status: data.authorities.mint ? 'warning' : 'no_issue', summary: data.authorities.mint ? `Active authority: ${data.authorities.mint}` : 'No mint authority is set on the mint account.', source: 'Solana RPC · getAccountInfo' },
       { id: 'freeze-authority', title: 'Freeze authority', status: data.authorities.freeze ? 'warning' : 'no_issue', summary: data.authorities.freeze ? `Active authority: ${data.authorities.freeze}` : 'No freeze authority is set on the mint account.', source: 'Solana RPC · getAccountInfo' },
-      { id: 'token-program', title: 'Token program', status: 'unknown', summary: data.token.tokenProgram === 'spl-token' ? 'Solana Token Program (SPL Token)' : data.token.tokenProgram === 'token-2022' ? 'Solana Token-2022 Program' : data.token.tokenProgram, source: 'Solana RPC · account owner' },
+      { id: 'token-program', title: 'Token program', status: 'no_issue', summary: data.token.tokenProgram === 'spl-token' ? 'Solana Token Program (SPL Token)' : data.token.tokenProgram === 'token-2022' ? 'Solana Token-2022 Program' : data.token.tokenProgram, source: 'Solana RPC · account owner' },
     ],
     market: {
       marketCapUsd: marketCap,
