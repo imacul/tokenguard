@@ -55,6 +55,11 @@ export function InvestigationReportPage({ report, currency, timestampMode, onBac
         <div className="mono" style={{ fontSize: 11, color: 'var(--muted)' }}>Generated {formatTimestamp(report.snapshotUtc, timestampMode)} · {report.evaluatedChecks} findings</div>
       </section>
 
+      <section className="card" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <strong>Assessment coverage</strong>
+        <p className="muted-copy" style={{ fontSize: 12, margin: 0 }}>This report currently checks mint and freeze authorities, token-program ownership and available market snapshots. It does not yet verify issuer reserves or attestations, holder concentration, Token-2022 extension behaviour, historical wallet activity, or whether a destination address is trustworthy.</p>
+        <p className="muted-copy" style={{ fontSize: 12, margin: 0 }}>A lower observed risk means only that no warning was found in the checks shown here. It is not a recommendation to buy, sell or hold.</p>
+      </section>
       <section style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <h2 className="section-title">On-chain permissions</h2>
         <div className="grid-3">
