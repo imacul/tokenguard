@@ -36,16 +36,6 @@ interface ApiInvestigation {
     dataWarnings?: string[];
     reason?: string;
   };
-  holderAccounts: {
-    status: 'available' | 'unavailable';
-    coverage: string;
-    largestAccounts: Array<{ address: string; amount: string; percentage: number | null }> | null;
-    combinedSharePct: number | null;
-    warning: string;
-    reason?: string | null;
-    source: string;
-    observedAt: string;
-  };
   findings: ApiFinding[];
   sources: Array<{ name: string; observedAt: string }>;
 }
@@ -76,21 +66,17 @@ function toReport(data: ApiInvestigation): TokenReport {
     unknown: findings.filter((item) => item.severity === 'unknown').length,
   };
   const hasMarket = data.market.status === 'available';
-  const hasHolders = data.holderAccounts.status === 'available';
   const hasRiskSignal = counts.highRisk > 0 || counts.warning > 0;
-  const classificationResult: RiskClassification = !hasMarket || !hasHolders
-    ? (hasRiskSignal ? (counts.highRisk > 0 ? 'high_risk' : 'warning') : 'unknown')
-    : hasRiskSignal ? (counts.highRisk > 0 ? 'high_risk' : 'warning') : 'no_issue';
+  const classificationResult: RiskClassification = hasRiskSignal
+    ? (counts.highRisk > 0 ? 'high_risk' : 'warning')
+    : hasMarket ? 'no_issue' : 'unknown';
   const marketCap = hasMarket ? data.market.marketCapUsd ?? null : null;
   const liquidity = hasMarket ? data.market.topPoolLiquidityUsd ?? null : null;
-  const topShare = hasHolders ? data.holderAccounts.combinedSharePct : null;
   const keySignal = data.authorities.mint
     ? 'Mint authority remains active'
     : data.authorities.freeze
       ? 'Freeze authority remains active'
-      : !hasHolders
-        ? 'Holder concentration unavailable'
-        : 'Review observed evidence';
+      : 'Review observed evidence';
   return {
     id: data.id,
     mint: data.mint,
@@ -100,7 +86,7 @@ function toReport(data: ApiInvestigation): TokenReport {
     classification: classificationResult,
     verdictHeadline: data.status === 'partial' ? 'Partial evidence' : classificationResult === 'no_issue' ? 'No flagged issue in checks performed' : classificationResult === 'unknown' ? 'Insufficient evidence' : classificationResult === 'high_risk' ? 'High-priority warning' : 'Review required',
     verdictSummary: data.status === 'partial'
-      ? 'This report contains verified observations, but one or more evidence sources did not return data. Missing evidence is not a clean result.'
+      ? 'This report contains verified observations, but market data was unavailable. Missing evidence is not a clean result.'
       : 'This report summarizes the observations retrieved from the listed sources. It is not a safety certification or a prediction.',
     evaluatedChecks: findings.length,
     counts,
@@ -116,6 +102,7 @@ function toReport(data: ApiInvestigation): TokenReport {
     ],
     market: {
       marketCapUsd: marketCap,
+      fullyDilutedValuationUsd: hasMarket ? data.market.fullyDilutedValuationUsd ?? null : null,
       volume24hUsd: hasMarket ? data.market.volume24hUsd ?? null : null,
       priceUsd: hasMarket ? data.market.priceUsd ?? null : null,
       priceChange7dPct: hasMarket ? data.market.priceChange24hPct ?? null : null,
@@ -124,8 +111,8 @@ function toReport(data: ApiInvestigation): TokenReport {
       liquidityToMcapPct: liquidity !== null && marketCap ? (liquidity / marketCap) * 100 : null,
       poolNote: hasMarket ? `Top indexed pool: ${data.market.topPoolAddress || 'address unavailable'}. Pool liquidity is not proof that liquidity is locked.` : data.market.reason || 'Market data unavailable.',
       dataWarnings: hasMarket ? data.market.dataWarnings ?? [] : [],
-      top10HoldersPct: topShare,
-      largestHolderPct: hasHolders ? data.holderAccounts.largestAccounts?.[0]?.percentage ?? null : null,
+      top10HoldersPct: null,
+      largestHolderPct: null,
       holdersCount: null,
       priceSeries: { '1H': [], '24H': [], '7D': [], '30D': [], ALL: [] },
       recentTrades: [],
