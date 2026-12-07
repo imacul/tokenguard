@@ -1,714 +1,100 @@
 import { useState } from 'react';
-import { Check, ChevronDown, ChevronUp, Copy, Download, ExternalLink, RefreshCw } from 'lucide-react';
+import { Check, Copy, Download, ExternalLink, RefreshCw } from 'lucide-react';
 import type { DisplayCurrency, TimestampMode, TokenReport } from '../types/tokenguard';
-import {
-  downloadReportJson,
-  formatCompactCurrency,
-  formatPrice,
-  formatTimeOnly,
-  formatTimestamp,
-  formatTradeValue,
-} from '../utils/formatters';
+import { downloadReportJson, formatCompactCurrency, formatPrice, formatTimestamp } from '../utils/formatters';
 import { StatusBadge } from '../components/ui/StatusBadge';
 import { TokenAvatar } from '../components/ui/TokenAvatar';
-import { PriceHistoryChart } from '../components/charts/PriceHistoryChart';
 
-interface InvestigationReportPageProps {
+interface Props {
   report: TokenReport;
   currency: DisplayCurrency;
   timestampMode: TimestampMode;
   onBackHome: () => void;
   onReinvestigate: (mint: string) => void;
 }
+const valueOrUnknown = (value: number | null, formatter: (n: number) => string) => value === null ? 'Unavailable' : formatter(value);
 
-export function InvestigationReportPage({
-  report,
-  currency,
-  timestampMode,
-  onBackHome,
-  onReinvestigate,
-}: InvestigationReportPageProps) {
-  const [copiedMint, setCopiedMint] = useState(false);
-  const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>(() => {
-    const first = report.findings[0]?.id;
-    return first ? { [first]: true } : {};
-  });
-  const [mobileFindingsOnly, setMobileFindingsOnly] = useState(false);
-
-  const handleCopyMint = async () => {
-    try {
-      await navigator.clipboard.writeText(report.mint);
-      setCopiedMint(true);
-      window.setTimeout(() => setCopiedMint(false), 1800);
-    } catch {
-      setCopiedMint(false);
-    }
+export function InvestigationReportPage({ report, currency, timestampMode, onBackHome, onReinvestigate }: Props) {
+  const [copied, setCopied] = useState(false);
+  const copyMint = async () => {
+    try { await navigator.clipboard.writeText(report.mint); setCopied(true); window.setTimeout(() => setCopied(false), 1500); }
+    catch { setCopied(false); }
   };
-
-  const toggleFinding = (id: string) => {
-    setExpandedIds((prev) => ({ ...prev, [id]: !prev[id] }));
-  };
-
-  const verdictClass =
-    report.classification === 'high_risk'
-      ? 'card-verdict-danger'
-      : report.classification === 'no_issue'
-      ? 'card-verdict-success'
-      : 'card-verdict-warning';
-
-  const liqRatio = report.market.liquidityToMcapPct ?? 0;
-  const top10Pct = report.market.top10HoldersPct ?? 0;
-  const largestPct = report.market.largestHolderPct ?? 0;
-  const otherTop10Pct = Math.max(0, top10Pct - largestPct);
-  const remainingHoldersPct = Math.max(0, 100 - top10Pct);
-
-  if (mobileFindingsOnly) {
-    return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-        <button
-          type="button"
-          className="btn-ghost-link"
-          style={{ fontSize: 12 }}
-          onClick={() => setMobileFindingsOnly(false)}
-        >
-          ← Back to investigation report
-        </button>
-
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <span className="overline">SECURITY FINDINGS</span>
-          <h1 className="page-title">Understand the findings</h1>
-          <p className="muted-copy" style={{ fontSize: 13 }}>
-            Observed evidence and methodology for {report.name} ({report.symbol}).
-          </p>
-        </div>
-
-        {report.findings.map((f) => (
-          <div key={f.id} className="card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <div>
-              <StatusBadge status={f.severity} />
-            </div>
-            <h2 style={{ margin: 0, fontSize: 18, fontWeight: 600 }}>{f.title}</h2>
-            <p style={{ margin: 0, fontSize: 14, color: 'var(--text)' }}>{f.description}</p>
-            <div
-              style={{
-                background: 'var(--bg)',
-                borderRadius: 8,
-                padding: 12,
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 6,
-              }}
-            >
-              <div className="mono" style={{ fontSize: 10, color: 'var(--primary)' }}>
-                {f.observedLine} · {f.thresholdLine}
-              </div>
-              <div style={{ fontSize: 12, color: 'var(--muted)' }}>
-                {f.methodLine}
-                {f.excludesLine ? ` · ${f.excludesLine}` : ''}
-              </div>
-            </div>
-            <hr className="divider" />
-            <div style={{ fontSize: 12, color: 'var(--primary)', fontWeight: 500 }}>{f.provenance}</div>
-            <div className="mono" style={{ fontSize: 10, color: 'var(--muted)' }}>
-              Observed {formatTimestamp(f.observedAtUtc, timestampMode)}
-            </div>
-          </div>
-        ))}
-
-        <p className="muted-copy" style={{ fontSize: 12 }}>
-          No Issue Detected describes only the checks performed. It does not mean a token is safe.
-        </p>
-      </div>
-    );
-  }
-
+  const metrics = [
+    ['Price', valueOrUnknown(report.market.priceUsd, (n) => formatPrice(n, currency))],
+    ['Market cap', valueOrUnknown(report.market.marketCapUsd, (n) => formatCompactCurrency(n, currency))],
+    ['24h volume', valueOrUnknown(report.market.volume24hUsd, (n) => formatCompactCurrency(n, currency))],
+    ['Top indexed pool liquidity', valueOrUnknown(report.market.liquidityUsd, (n) => formatCompactCurrency(n, currency))],
+  ];
   return (
-    <>
-      {/* Identity & Actions */}
-      <section style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            gap: 16,
-            flexWrap: 'wrap',
-          }}
-        >
-          <button
-            type="button"
-            className="btn-ghost-link"
-            style={{ color: 'var(--muted)', fontSize: 12 }}
-            onClick={onBackHome}
-          >
-            ← Back to overview
-          </button>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14, fontSize: 12, color: 'var(--muted)' }}>
-            <a
-              href={`https://solscan.io/token/${report.mint}`}
-              target="_blank"
-              rel="noreferrer"
-              style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}
-            >
-              <ExternalLink size={13} />
-              <span>View on Solscan</span>
-            </a>
-            <span>·</span>
-            <button
-              type="button"
-              className="btn-ghost-link"
-              style={{ color: 'var(--muted)', fontSize: 12, fontWeight: 400 }}
-              onClick={() => downloadReportJson(report)}
-            >
-              <Download size={13} />
-              <span>Export report</span>
-            </button>
-          </div>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
+        <button className="btn-ghost-link" onClick={onBackHome}>← Back to overview</button>
+        <div style={{ display: 'flex', gap: 14, fontSize: 12 }}>
+          <a href={`https://solscan.io/token/${report.mint}`} target="_blank" rel="noreferrer"><ExternalLink size={13} /> View on Solscan</a>
+          <button className="btn-ghost-link" onClick={() => downloadReportJson(report)}><Download size={13} /> Export JSON</button>
+          <button className="btn-ghost-link" onClick={() => onReinvestigate(report.mint)}><RefreshCw size={13} /> Refresh</button>
         </div>
-
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            gap: 16,
-            flexWrap: 'wrap',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-            <TokenAvatar symbol={report.symbol} size={56} />
-            <div>
-              <h1 className="page-title">{report.name}</h1>
-              <div className="mono" style={{ fontSize: 12, color: 'var(--muted)' }}>
-                {report.symbol} · {report.network}
-              </div>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            className="btn-secondary"
-            onClick={() => onReinvestigate(report.mint)}
-          >
-            <RefreshCw size={15} />
-            <span>Reinvestigate</span>
-          </button>
+      </div>
+      <section className="card" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+          <TokenAvatar symbol={report.symbol} size={52} />
+          <div><h1 className="page-title">{report.name}</h1><span className="mono" style={{ color: 'var(--muted)', fontSize: 12 }}>{report.symbol} · {report.network}</span></div>
         </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-          <span className="mono" style={{ fontSize: 10, color: 'var(--muted)' }}>
-            MINT
-          </span>
-          <span className="mono" style={{ fontSize: 12, color: 'var(--muted)', wordBreak: 'break-all' }}>
-            {report.mint}
-          </span>
-          <button
-            type="button"
-            onClick={handleCopyMint}
-            title="Copy mint address"
-            style={{
-              background: 'transparent',
-              border: 0,
-              padding: 0,
-              color: 'var(--primary)',
-              cursor: 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 4,
-              fontSize: 12,
-            }}
-          >
-            {copiedMint ? <Check size={14} /> : <Copy size={14} />}
-            {copiedMint && <span>Copied</span>}
-          </button>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
+          <span className="mono" style={{ fontSize: 11, wordBreak: 'break-all' }}>{report.mint}</span>
+          <button className="btn-ghost-link" onClick={copyMint}>{copied ? <Check size={13} /> : <Copy size={13} />}{copied ? 'Copied' : 'Copy mint'}</button>
         </div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
+          <StatusBadge status={report.isPartial ? 'unknown' : report.classification} label={report.verdictHeadline} />
+          <span style={{ fontSize: 12, color: 'var(--muted)' }}>{report.isPartial ? 'Partial report — some evidence unavailable' : 'Live provider response'}</span>
+        </div>
+        <p className="muted-copy">{report.verdictSummary}</p>
+        <div className="mono" style={{ fontSize: 11, color: 'var(--muted)' }}>Generated {formatTimestamp(report.snapshotUtc, timestampMode)} · {report.evaluatedChecks} findings</div>
       </section>
 
-      {/* Overall investigation verdict */}
-      <section className={verdictClass} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: 12,
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
-            <StatusBadge status={report.classification} label={report.verdictHeadline} />
-            <span style={{ fontSize: 16, fontWeight: 600 }}>Overall investigation verdict</span>
-          </div>
-          {report.isIllustrative && (
-            <span className="mono" style={{ fontSize: 10, color: 'var(--muted)' }}>
-              ILLUSTRATIVE SNAPSHOT
-            </span>
-          )}
-        </div>
-
-        <p style={{ margin: 0, fontSize: 14, maxWidth: 1000 }}>{report.verdictSummary}</p>
-
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 28, fontSize: 12 }}>
-          <span style={{ color: 'var(--muted)' }}>{report.evaluatedChecks} checks evaluated</span>
-          <span style={{ color: 'var(--danger)' }}>{report.counts.highRisk} High Risk</span>
-          <span style={{ color: 'var(--warning)' }}>{report.counts.warning} Warning</span>
-          <span style={{ color: 'var(--success)' }}>{report.counts.noIssue} No Issue Detected</span>
-          <span style={{ color: 'var(--muted)' }}>{report.counts.unknown} Unknown</span>
-        </div>
-
-        <span style={{ fontSize: 11, color: 'var(--muted)' }}>
-          {report.isIllustrative ? 'Illustrative snapshot' : 'Snapshot'} ·{' '}
-          {formatTimestamp(report.snapshotUtc, timestampMode)} ·{' '}
-          {report.isIllustrative ? 'Not live' : 'Read-only RPC'}
-        </span>
-      </section>
-
-      {/* Contract permissions */}
-      <section style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: 12,
-          }}
-        >
-          <h2 className="section-title">Contract permissions</h2>
-          <span style={{ fontSize: 12, color: 'var(--muted)' }}>{report.contractSourceNote}</span>
-        </div>
-
+      <section style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <h2 className="section-title">On-chain permissions</h2>
         <div className="grid-3">
-          {report.contractChecks.map((chk) => (
-            <div
-              key={chk.id}
-              className="card-compact"
-              style={{
-                border: '1px solid var(--border)',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 10,
-              }}
-            >
-              <span style={{ fontSize: 14, fontWeight: 600 }}>{chk.title}</span>
-              <div>
-                <StatusBadge status={chk.status} />
-              </div>
-              <span style={{ fontSize: 12, color: 'var(--muted)' }}>{chk.summary}</span>
-            </div>
-          ))}
+          {report.contractChecks.map((check) => <div className="card" key={check.id} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <strong>{check.title}</strong><StatusBadge status={check.status} /><p className="muted-copy" style={{ fontSize: 12, overflowWrap: 'anywhere' }}>{check.summary}</p><span style={{ fontSize: 10, color: 'var(--muted)' }}>{check.source}</span>
+          </div>)}
         </div>
       </section>
 
-      {/* Market intelligence */}
-      <section style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: 12,
-          }}
-        >
-          <h2 className="section-title">Market intelligence</h2>
-          <span style={{ fontSize: 12, color: 'var(--muted)' }}>
-            {currency} · Illustrative 7-day snapshot
-          </span>
-        </div>
-
-        <div className="grid-4">
-          {[
-            {
-              label: 'Market cap',
-              value: report.isPartial ? 'Unknown' : formatCompactCurrency(report.market.marketCapUsd, currency),
-            },
-            {
-              label: '24h volume',
-              value: report.isPartial ? 'Unknown' : formatCompactCurrency(report.market.volume24hUsd, currency),
-            },
-            {
-              label: 'Token price',
-              value: report.isPartial ? 'Unknown' : formatPrice(report.market.priceUsd, currency),
-            },
-            {
-              label: 'Circulating supply',
-              value: report.market.circulatingSupply,
-            },
-          ].map((m) => (
-            <div
-              key={m.label}
-              className="card-compact"
-              style={{
-                border: '1px solid var(--border)',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 8,
-              }}
-            >
-              <span style={{ fontSize: 12, color: 'var(--muted)' }}>{m.label}</span>
-              <span style={{ fontSize: 24, fontWeight: 600, lineHeight: 1.3 }}>{m.value}</span>
-            </div>
-          ))}
-        </div>
-
-        <div className="grid-chart-trades">
-          <PriceHistoryChart
-            series={report.market.priceSeries}
-            change7dPct={report.market.priceChange7dPct}
-            currency={currency}
-          />
-
-          <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h3 className="card-title">Recent activity</h3>
-              <span className="mono" style={{ fontSize: 10, color: 'var(--muted)' }}>
-                18 Feb 2025 · {timestampMode}
-              </span>
-            </div>
-
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                fontFamily: 'var(--font-mono)',
-                fontSize: 10,
-                color: 'var(--muted)',
-              }}
-            >
-              <span>SIDE / TIME</span>
-              <span>VALUE ({currency}) · TX</span>
-            </div>
-
-            {report.market.recentTrades.map((trade) => (
-              <div key={trade.id}>
-                <hr className="divider" style={{ marginBottom: 12 }} />
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <div>
-                    <div
-                      style={{
-                        fontSize: 12,
-                        fontWeight: 500,
-                        color: trade.side === 'Buy' ? 'var(--success)' : 'var(--danger)',
-                      }}
-                    >
-                      {trade.side}
-                    </div>
-                    <div className="mono" style={{ fontSize: 10, color: 'var(--muted)' }}>
-                      {formatTimeOnly(trade.timestampUtc, timestampMode)}
-                    </div>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-                    <span className="mono" style={{ fontSize: 12 }}>
-                      {formatTradeValue(trade.valueUsd, currency)}
-                    </span>
-                    <a
-                      href={`https://solscan.io/tx/${trade.txFull}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="mono"
-                      style={{ fontSize: 10, color: 'var(--primary)' }}
-                    >
-                      {trade.txShort}
-                    </a>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Liquidity & Holder Concentration */}
-        <div className="grid-2">
-          <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h3 className="card-title">Liquidity</h3>
-              <StatusBadge
-                status={
-                  report.market.liquidityToMcapPct === null
-                    ? 'unknown'
-                    : report.market.liquidityToMcapPct < 10
-                    ? 'warning'
-                    : 'no_issue'
-                }
-              />
-            </div>
-
-            <div style={{ display: 'flex', gap: 48, flexWrap: 'wrap' }}>
-              <div>
-                <div style={{ fontSize: 26, fontWeight: 600 }}>
-                  {report.market.liquidityUsd !== null
-                    ? formatCompactCurrency(report.market.liquidityUsd, currency)
-                    : 'Unknown'}
-                </div>
-                <div style={{ fontSize: 11, color: 'var(--muted)' }}>Total pool liquidity</div>
-              </div>
-              <div>
-                <div
-                  style={{
-                    fontSize: 26,
-                    fontWeight: 600,
-                    color:
-                      report.market.liquidityToMcapPct === null
-                        ? 'var(--muted)'
-                        : report.market.liquidityToMcapPct < 10
-                        ? 'var(--warning)'
-                        : 'var(--success)',
-                  }}
-                >
-                  {report.market.liquidityToMcapPct !== null
-                    ? `${report.market.liquidityToMcapPct.toFixed(1)}%`
-                    : 'Unknown'}
-                </div>
-                <div style={{ fontSize: 11, color: 'var(--muted)' }}>Liquidity / market cap</div>
-              </div>
-            </div>
-
-            <div className="seg-bar">
-              <div
-                className="seg-bar-item"
-                style={{
-                  width: `${Math.min(100, Math.max(4, liqRatio))}%`,
-                  background: liqRatio < 10 ? 'var(--warning)' : 'var(--success)',
-                }}
-              />
-              <div
-                className="seg-bar-item"
-                style={{
-                  flex: 1,
-                  background: 'var(--border)',
-                }}
-              />
-            </div>
-
-            <p style={{ margin: 0, fontSize: 12, color: 'var(--muted)', whiteSpace: 'pre-line' }}>
-              {report.market.poolNote}
-            </p>
-          </div>
-
-          <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h3 className="card-title">Holder concentration</h3>
-              <StatusBadge
-                status={
-                  report.market.top10HoldersPct === null
-                    ? 'unknown'
-                    : report.market.top10HoldersPct > 50
-                    ? 'high_risk'
-                    : report.market.top10HoldersPct > 30
-                    ? 'warning'
-                    : 'no_issue'
-                }
-              />
-            </div>
-
-            <div style={{ display: 'flex', gap: 48, flexWrap: 'wrap' }}>
-              <div>
-                <div
-                  style={{
-                    fontSize: 26,
-                    fontWeight: 600,
-                    color:
-                      report.market.top10HoldersPct === null
-                        ? 'var(--muted)'
-                        : report.market.top10HoldersPct > 50
-                        ? 'var(--danger)'
-                        : report.market.top10HoldersPct > 30
-                        ? 'var(--warning)'
-                        : 'var(--success)',
-                  }}
-                >
-                  {report.market.top10HoldersPct !== null
-                    ? `${report.market.top10HoldersPct.toFixed(1)}%`
-                    : 'Unknown'}
-                </div>
-                <div style={{ fontSize: 11, color: 'var(--muted)' }}>Top 10 wallets</div>
-              </div>
-              <div>
-                <div style={{ fontSize: 26, fontWeight: 600 }}>
-                  {report.market.largestHolderPct !== null
-                    ? `${report.market.largestHolderPct.toFixed(1)}%`
-                    : 'Unknown'}
-                </div>
-                <div style={{ fontSize: 11, color: 'var(--muted)' }}>Largest wallet</div>
-              </div>
-            </div>
-
-            <div className="seg-bar">
-              <div
-                className="seg-bar-item"
-                style={{ width: `${largestPct}%`, background: 'var(--warning)' }}
-              />
-              <div
-                className="seg-bar-item"
-                style={{ width: `${otherTop10Pct}%`, background: 'var(--primary)' }}
-              />
-              <div
-                className="seg-bar-item"
-                style={{ width: `${remainingHoldersPct}%`, background: 'var(--border)' }}
-              />
-            </div>
-
-            <div style={{ fontSize: 12, color: 'var(--muted)' }}>
-              <div>
-                <span style={{ color: 'var(--warning)' }}>◼</span> Top 10{' '}
-                {report.market.top10HoldersPct ?? '—'}% &nbsp;&nbsp;&nbsp;
-                <span style={{ color: 'var(--border)' }}>◼</span> Others{' '}
-                {remainingHoldersPct.toFixed(1)}%
-              </div>
-              <div>
-                {report.market.holdersCount?.toLocaleString() ?? 'Unknown'} holders · Known pool and
-                burn accounts excluded
-              </div>
-            </div>
-          </div>
+      <section style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <h2 className="section-title">Market data</h2>
+        <div className="grid-4">{metrics.map(([label, value]) => <div className="card-compact" key={label}><div className="muted-copy" style={{ fontSize: 12 }}>{label}</div><strong style={{ fontSize: 20 }}>{value}</strong></div>)}</div>
+        <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <span className="muted-copy" style={{ fontSize: 12 }}>Supply</span><strong>{report.market.circulatingSupply}</strong>
+          <span className="muted-copy" style={{ fontSize: 12 }}>{report.market.poolNote}</span>
+          {report.market.priceChange7dPct !== null && <span className="muted-copy" style={{ fontSize: 12 }}>Indexed 24h price change: {report.market.priceChange7dPct.toFixed(2)}%</span>}
         </div>
       </section>
 
-      {/* Understand the findings */}
+      <section className="card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}><h2 className="section-title">Holder account evidence</h2><StatusBadge status={report.market.top10HoldersPct === null ? 'unknown' : 'warning'} /></div>
+        {report.market.top10HoldersPct === null
+          ? <p className="muted-copy">Largest token-account data was unavailable. Holder concentration has not been assessed. Missing data is not evidence of low concentration.</p>
+          : <><strong>{report.market.top10HoldersPct.toFixed(2)}% combined share across returned largest token accounts</strong><p className="muted-copy" style={{ fontSize: 12 }}>This is not the top 10 unique-wallet distribution. One wallet may control multiple token accounts; pool accounts can distort the result.</p></>}
+      </section>
+
       <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: 12,
-          }}
-        >
-          <h2 className="section-title">Understand the findings</h2>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <span style={{ fontSize: 12, color: 'var(--muted)' }}>
-              Select a finding to explore its evidence
-            </span>
-            <button
-              type="button"
-              className="btn-ghost-link mobile-only"
-              style={{ fontSize: 12 }}
-              onClick={() => setMobileFindingsOnly(true)}
-            >
-              View full findings →
-            </button>
-          </div>
-        </div>
-
-        {report.findings.map((finding) => {
-          const isOpen = !!expandedIds[finding.id];
-          return (
-            <div key={finding.id} className="finding-card">
-              <button
-                type="button"
-                className="finding-header-btn"
-                onClick={() => toggleFinding(finding.id)}
-                aria-expanded={isOpen}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
-                  <StatusBadge status={finding.severity} />
-                  <span style={{ fontSize: 14, fontWeight: 600 }}>{finding.title}</span>
-                </div>
-                {isOpen ? (
-                  <ChevronUp size={18} color="#8491A8" />
-                ) : (
-                  <ChevronDown size={18} color="#8491A8" />
-                )}
-              </button>
-
-              {isOpen && (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                  <p className="muted-copy" style={{ fontSize: 13 }}>
-                    {finding.description}
-                  </p>
-
-                  <div className="finding-evidence-well">
-                    <div>
-                      <div
-                        style={{
-                          color:
-                            finding.severity === 'high_risk'
-                              ? 'var(--danger)'
-                              : finding.severity === 'warning'
-                              ? 'var(--warning)'
-                              : finding.severity === 'no_issue'
-                              ? 'var(--success)'
-                              : 'var(--muted)',
-                        }}
-                      >
-                        {finding.observedLine}
-                      </div>
-                      <div style={{ color: 'var(--muted)' }}>{finding.thresholdLine}</div>
-                    </div>
-                    <div>
-                      <div style={{ color: 'var(--muted)' }}>{finding.methodLine}</div>
-                      {finding.excludesLine && (
-                        <div style={{ color: 'var(--muted)' }}>{finding.excludesLine}</div>
-                      )}
-                    </div>
-                  </div>
-
-                  <div
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      flexWrap: 'wrap',
-                      gap: 8,
-                      fontSize: 11,
-                      color: 'var(--muted)',
-                    }}
-                  >
-                    <span style={{ color: 'var(--primary)' }}>{finding.provenance}</span>
-                    <span>Observed {formatTimestamp(finding.observedAtUtc, timestampMode)}</span>
-                  </div>
-                </div>
-              )}
-            </div>
-          );
-        })}
+        <h2 className="section-title">Findings and evidence</h2>
+        {report.findings.map((finding) => <div className="finding-card" key={finding.id} style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}><StatusBadge status={finding.severity} /><strong>{finding.title}</strong></div>
+          <p className="muted-copy" style={{ fontSize: 13 }}>{finding.description}</p>
+          <div className="mono" style={{ fontSize: 11, overflowWrap: 'anywhere' }}>{finding.observedLine}</div>
+          <div className="muted-copy" style={{ fontSize: 11 }}>{finding.methodLine} · {finding.provenance}</div>
+          <div className="muted-copy" style={{ fontSize: 10 }}>Observed {formatTimestamp(finding.observedAtUtc, timestampMode)}</div>
+        </div>)}
       </section>
 
-      {/* Sources & freshness */}
-      <section style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-        <hr className="divider" />
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: 12,
-          }}
-        >
-          <h3 className="card-title">Sources &amp; freshness</h3>
-          <span style={{ fontSize: 11, color: 'var(--muted)' }}>
-            Illustrative snapshot · 18 Feb 2025 · All times {timestampMode}
-          </span>
-        </div>
-
-        <div className="grid-3">
-          {report.sources.map((src) => (
-            <div key={src.name} style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-              <span style={{ fontSize: 12, fontWeight: 500, color: 'var(--primary)' }}>
-                {src.name} · {src.role}
-              </span>
-              <span style={{ fontSize: 11, color: 'var(--muted)' }}>{src.freshness}</span>
-            </div>
-          ))}
-        </div>
-
-        <div
-          style={{
-            background: 'var(--surface-inset)',
-            borderRadius: 8,
-            padding: '14px 16px',
-            fontSize: 11,
-            color: 'var(--muted)',
-          }}
-        >
-          Illustrative sample data. Sources are credited for their intended roles; connect the
-          backend service for live RPC and market queries. No Issue Detected is not a guarantee of
-          safety. Market conditions, permissions and ownership may change.
-        </div>
+      <section style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <h2 className="section-title">Sources and freshness</h2>
+        {report.sources.map((source) => <div className="card-compact" key={source.name}><strong>{source.name}</strong><p className="muted-copy" style={{ fontSize: 12 }}>{source.role} · {source.freshness}</p></div>)}
+        <p className="muted-copy" style={{ fontSize: 11 }}>TokenGuard reports observable data, not a safety guarantee. Liquidity is not proof of locked liquidity. Data may change after this snapshot.</p>
       </section>
-    </>
+    </div>
   );
 }
