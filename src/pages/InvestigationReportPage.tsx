@@ -68,6 +68,7 @@ export function InvestigationReportPage({ report, currency, timestampMode, onBac
         <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <span className="muted-copy" style={{ fontSize: 12 }}>Supply</span><strong>{report.market.circulatingSupply}</strong>
           <span className="muted-copy" style={{ fontSize: 12 }}>{report.market.poolNote}</span>
+          {report.market.dataWarnings.map((warning) => <p className="muted-copy" key={warning} style={{ fontSize: 12, color: 'var(--warning)' }}>Data quality note: {warning}</p>)}
           {report.market.priceChange7dPct !== null && <span className="muted-copy" style={{ fontSize: 12 }}>Indexed 24h price change: {report.market.priceChange7dPct.toFixed(2)}%</span>}
         </div>
       </section>
