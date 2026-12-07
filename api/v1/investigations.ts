@@ -67,11 +67,15 @@ export default async function handler(request: ApiRequest, response: ApiResponse
       {
         id: 'largest-accounts',
         severity: 'unknown',
-        title: 'Largest token accounts inspected',
-        explanation: 'The RPC returns the largest token accounts, not a complete list of unique holders. One wallet may control multiple token accounts, and pool accounts may affect concentration.',
+        title: solana.largestAccountsStatus === 'available' ? 'Largest token accounts inspected' : 'Holder concentration unavailable',
+        explanation: solana.largestAccountsStatus === 'available'
+          ? 'The RPC returns the largest token accounts, not a complete list of unique holders. One wallet may control multiple token accounts, and pool accounts may affect concentration.'
+          : 'The RPC provider did not return largest-token-account data. Holder concentration has not been assessed; this is not evidence of low or high concentration.',
         evidence: {
-          largestAccounts: solana.largestTokenAccounts,
-          combinedSharePct: solana.largestAccountsSharePct,
+          status: solana.largestAccountsStatus,
+          largestAccounts: solana.largestAccountsStatus === 'available' ? solana.largestTokenAccounts : null,
+          combinedSharePct: solana.largestAccountsStatus === 'available' ? solana.largestAccountsSharePct : null,
+          unavailableReason: solana.largestAccountsError,
         },
         source: 'Solana RPC getTokenLargestAccounts + getTokenSupply',
         observedAt: solana.observedAt,
@@ -114,10 +118,11 @@ export default async function handler(request: ApiRequest, response: ApiResponse
             reason: marketResult.status === 'unavailable' ? marketResult.message : 'Unavailable',
           },
       holderAccounts: {
-        status: 'available',
+        status: solana.largestAccountsStatus,
         coverage: 'largest_token_accounts_only',
-        largestAccounts: solana.largestTokenAccounts,
-        combinedSharePct: solana.largestAccountsSharePct,
+        largestAccounts: solana.largestAccountsStatus === 'available' ? solana.largestTokenAccounts : null,
+        combinedSharePct: solana.largestAccountsStatus === 'available' ? solana.largestAccountsSharePct : null,
+        reason: solana.largestAccountsError,
         warning: 'This is not a complete unique-holder distribution.',
         source: 'Solana RPC',
         observedAt: solana.observedAt,
