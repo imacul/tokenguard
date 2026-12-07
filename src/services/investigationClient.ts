@@ -33,6 +33,7 @@ interface ApiInvestigation {
     topPoolAddress?: string | null;
     source?: string;
     observedAt?: string;
+    dataWarnings?: string[];
     reason?: string;
   };
   holderAccounts: {
@@ -122,6 +123,7 @@ function toReport(data: ApiInvestigation): TokenReport {
       liquidityUsd: liquidity,
       liquidityToMcapPct: liquidity !== null && marketCap ? (liquidity / marketCap) * 100 : null,
       poolNote: hasMarket ? `Top indexed pool: ${data.market.topPoolAddress || 'address unavailable'}. Pool liquidity is not proof that liquidity is locked.` : data.market.reason || 'Market data unavailable.',
+      dataWarnings: hasMarket ? data.market.dataWarnings ?? [] : [],
       top10HoldersPct: topShare,
       largestHolderPct: hasHolders ? data.holderAccounts.largestAccounts?.[0]?.percentage ?? null : null,
       holdersCount: null,
