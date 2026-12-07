@@ -87,7 +87,7 @@ export default async function handler(request: ApiRequest, response: ApiResponse
       id: crypto.randomUUID(),
       mint,
       network: 'solana',
-      status: market ? 'complete' : 'partial',
+      status: market && solana.largestAccountsStatus === 'available' ? 'complete' : 'partial',
       generatedAt: new Date().toISOString(),
       token: {
         name: market?.name ?? null,
