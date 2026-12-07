@@ -172,7 +172,7 @@ export default function App() {
     setWalletReport(null);
     setError(null);
     setActiveTab('home');
-    setScreen('loading');
+    setScreen('workspace');
     try {
       const result = await investigateWallet(wallet, mint);
       setWalletReport(result);
