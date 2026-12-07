@@ -53,7 +53,7 @@ export default async function handler(request: ApiRequest, response: ApiResponse
         });
         if (!rpcResponse.ok) throw new Error(`Solana RPC returned HTTP ${rpcResponse.status}`);
         const payload = await rpcResponse.json() as {
-          result?: { value?: Array<{ pubkey: string; account?: { data?: { parsed?: { info?: {
+          result?: { value?: Array<{ pubkey: string; account?: { data?: { program?: string; parsed?: { info?: {
             mint?: string; owner?: string; state?: string;
             tokenAmount?: { amount?: string; decimals?: number; uiAmountString?: string };
             delegate?: string | null; delegatedAmount?: { uiAmountString?: string } | null;
@@ -66,7 +66,7 @@ export default async function handler(request: ApiRequest, response: ApiResponse
           return {
             tokenAccount: entry.pubkey,
             mint: info.mint ?? null,
-            tokenProgram: program.name,
+            tokenProgram: entry.account?.data?.program === 'spl-token-2022' ? 'Token-2022' : program.name,
             balance: info.tokenAmount?.uiAmountString ?? null,
             rawAmount: info.tokenAmount?.amount ?? null,
             decimals: info.tokenAmount?.decimals ?? null,
