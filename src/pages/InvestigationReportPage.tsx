@@ -16,6 +16,7 @@ const valueOrUnknown = (value: number | null, formatter: (n: number) => string) 
 
 export function InvestigationReportPage({ report, currency, timestampMode, onBackHome, onReinvestigate }: Props) {
   const [copied, setCopied] = useState(false);
+  const [copiedFinding, setCopiedFinding] = useState<string | null>(null);
   const copyMint = async () => {
     try { await navigator.clipboard.writeText(report.mint); setCopied(true); window.setTimeout(() => setCopied(false), 1500); }
     catch { setCopied(false); }
@@ -79,8 +80,8 @@ export function InvestigationReportPage({ report, currency, timestampMode, onBac
         {report.findings.map((finding) => <div className="finding-card" key={finding.id} style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
           <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}><StatusBadge status={finding.severity} /><strong>{finding.title}</strong></div>
           <p className="muted-copy" style={{ fontSize: 13 }}>{finding.description}</p>
-          <div className="mono" style={{ fontSize: 11, overflowWrap: 'anywhere' }}>{finding.observedLine}</div>
-          <details style={{ fontSize: 11, color: 'var(--muted)' }}><summary style={{ cursor: 'pointer' }}>Evidence details</summary><div className="mono" style={{ marginTop: 8, overflowWrap: 'anywhere' }}>{finding.methodLine}</div><div style={{ marginTop: 4 }}>{finding.provenance}</div></details>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}><span className="mono" style={{ fontSize: 11, overflowWrap: 'anywhere' }}>{finding.observedLine}</span>{finding.observedLine.startsWith('Authority address: ') && <button type="button" className="btn-ghost-link" onClick={async () => { const address = finding.observedLine.replace('Authority address: ', ''); try { await navigator.clipboard.writeText(address); setCopiedFinding(finding.id); window.setTimeout(() => setCopiedFinding(null), 1500); } catch { setCopiedFinding(null); } }}>{copiedFinding === finding.id ? <Check size={13} /> : <Copy size={13} />}{copiedFinding === finding.id ? 'Copied' : 'Copy address'}</button>}</div>
+          <details style={{ fontSize: 11, color: 'var(--muted)' }}><summary style={{ cursor: 'pointer' }}>Advanced evidence details</summary><div style={{ marginTop: 8 }}>Verified using {finding.provenance}. Observed {formatTimestamp(finding.observedAtUtc, timestampMode)}.</div>{finding.evidenceDetails && <pre className="mono" style={{ marginTop: 8, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{finding.evidenceDetails}</pre>}<div style={{ marginTop: 4 }}>{finding.methodLine}</div></details>
           <div className="muted-copy" style={{ fontSize: 10 }}>Observed {formatTimestamp(finding.observedAtUtc, timestampMode)}</div>
         </div>)}
       </section>
