@@ -28,7 +28,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   saveHistory: true,
   shareAnalytics: false,
   currency: 'USD',
-  timestampMode: 'UTC',
+  timestampMode: 'Local',
   walletConnected: false,
 };
 
@@ -59,7 +59,7 @@ const MODAL_CONTENT: Record<ModalTopic, { title: string; body: string[] }> = {
     body: [
       'Solana mint and supply checks: live RPC integration.',
       'Market context: CoinGecko integration; unavailable fields remain blank.',
-      'Largest token-account data: provider-dependent and may be unavailable.',
+      'Token investigations inspect token-level evidence; wallet holdings are a separate, user-initiated investigation.',
       'Reports are read-only snapshots and are not safety certifications.',
     ],
   },
