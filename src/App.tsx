@@ -150,7 +150,6 @@ export default function App() {
     setError({
       kind: result.error,
       mint: result.mint,
-      partialReport: result.partialReport,
     });
     setScreen('error');
   };
