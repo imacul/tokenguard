@@ -89,6 +89,7 @@ export interface TokenReport {
     liquidityUsd: number | null;
     liquidityToMcapPct: number | null;
     poolNote: string;
+    dataWarnings: string[];
     top10HoldersPct: number | null;
     largestHolderPct: number | null;
     holdersCount: number | null;
