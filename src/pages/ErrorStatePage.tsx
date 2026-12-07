@@ -1,6 +1,5 @@
 import { AlertTriangle, HelpCircle, RefreshCw, Search, ShieldAlert } from 'lucide-react';
 import type { InvestigationErrorKind, TokenReport } from '../types/tokenguard';
-import { AURORA_MINT, LUMEN_MINT } from '../data/mockTokens';
 import { StatusBadge } from '../components/ui/StatusBadge';
 
 interface ErrorStatePageProps {
@@ -8,7 +7,6 @@ interface ErrorStatePageProps {
   mint: string;
   partialReport?: TokenReport;
   onRetry: () => void;
-  onTrySample: (mint: string) => void;
   onViewPartial?: (report: TokenReport) => void;
   onBackHome: () => void;
 }
@@ -85,7 +83,6 @@ export function ErrorStatePage({
   mint,
   partialReport,
   onRetry,
-  onTrySample,
   onViewPartial,
   onBackHome,
 }: ErrorStatePageProps) {
@@ -166,13 +163,6 @@ export function ErrorStatePage({
               <span>{cfg.primaryCta}</span>
             </button>
 
-            <button
-              type="button"
-              className="btn-secondary"
-              onClick={() => onTrySample(error === 'partial_data' ? LUMEN_MINT : AURORA_MINT)}
-            >
-              Try AURORA sample
-            </button>
           </div>
         </div>
 
