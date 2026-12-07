@@ -9,11 +9,14 @@ interface HomePageProps {
   history: HistoryEntry[];
   timestampMode: TimestampMode;
   onInvestigate: (mint: string) => void;
+  onInvestigateWallet: (wallet: string, mint?: string) => void;
   onOpenHistory: () => void;
   onOpenLearn: (slug?: string) => void;
 }
-export function HomePage({ history, timestampMode, onInvestigate, onOpenHistory, onOpenLearn }: HomePageProps) {
+export function HomePage({ history, timestampMode, onInvestigate, onInvestigateWallet, onOpenHistory, onOpenLearn }: HomePageProps) {
   const [address, setAddress] = useState('');
+  const [walletAddress, setWalletAddress] = useState('');
+  const [walletMint, setWalletMint] = useState('');
   const submit = (event: FormEvent) => { event.preventDefault(); onInvestigate(address); };
   const recent = history.filter((item) => !item.isIllustrative).slice(0, 3);
   return <>
@@ -38,6 +41,13 @@ export function HomePage({ history, timestampMode, onInvestigate, onOpenHistory,
           <button type="submit" className="btn-primary"><span>Investigate token</span><ArrowRight size={16} /></button>
         </div>
         <p className="muted-copy" style={{ margin: 0, fontSize: 12 }}>Enter a mint address, not a wallet or pool address. TokenGuard never signs or submits transactions.</p>
+      </form>
+      <form onSubmit={(event) => { event.preventDefault(); onInvestigateWallet(walletAddress, walletMint); }} className="card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div><h2 style={{ margin: 0, fontSize: 16 }}>Investigate a wallet</h2><p className="muted-copy" style={{ margin: '6px 0 0', fontSize: 12 }}>Review token accounts, balances, frozen states, delegates and close authorities using a public address. No wallet connection or signing.</p></div>
+        <div className="input-box"><Search size={18} color="#8491A8" /><input value={walletAddress} onChange={(event) => setWalletAddress(event.target.value)} placeholder="Paste a Solana public wallet address" aria-label="Solana public wallet address" /></div>
+        <div className="input-box"><Search size={18} color="#8491A8" /><input value={walletMint} onChange={(event) => setWalletMint(event.target.value)} placeholder="Optional: filter to a token mint (e.g. USDC)" aria-label="Optional token mint filter" /></div>
+        <button type="submit" className="btn-primary" style={{ alignSelf: 'flex-start' }}>Investigate wallet <ArrowRight size={16} /></button>
+        <p className="muted-copy" style={{ margin: 0, fontSize: 12 }}>Only enter a public address. Never enter a seed phrase or private key. Wallet activity history and issuer-level checks are not included in this first version.</p>
       </form>
     </section>
     <section style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
