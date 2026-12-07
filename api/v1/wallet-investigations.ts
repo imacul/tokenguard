@@ -52,14 +52,30 @@ export default async function handler(request: ApiRequest, response: ApiResponse
           signal: controller.signal,
         });
         if (!rpcResponse.ok) throw new Error(`Solana RPC returned HTTP ${rpcResponse.status}`);
-        const payload = await rpcResponse.json() as {
-          result?: { value?: Array<{ pubkey: string; account?: { data?: { program?: string; parsed?: { info?: {
-            mint?: string; owner?: string; state?: string;
-            tokenAmount?: { amount?: string; decimals?: number; uiAmountString?: string };
-            delegate?: string | null; delegatedAmount?: { uiAmountString?: string } | null;
-            closeAuthority?: string | null;
-          } } } } }>; error?: { message?: string };
+        type WalletTokenAccountInfo = {
+          mint?: string;
+          owner?: string;
+          state?: string;
+          tokenAmount?: { amount?: string; decimals?: number; uiAmountString?: string };
+          delegate?: string | null;
+          delegatedAmount?: { uiAmountString?: string } | null;
+          closeAuthority?: string | null;
         };
+        type WalletRpcPayload = {
+          result?: {
+            value?: Array<{
+              pubkey: string;
+              account?: {
+                data?: {
+                  program?: string;
+                  parsed?: { info?: WalletTokenAccountInfo };
+                };
+              };
+            }>;
+          };
+          error?: { message?: string };
+        };
+        const payload = await rpcResponse.json() as WalletRpcPayload;
         if (payload.error) throw new Error(payload.error.message ?? 'Solana RPC request failed');
         return (payload.result?.value ?? []).map((entry) => {
           const info = entry.account?.data?.parsed?.info ?? {};
