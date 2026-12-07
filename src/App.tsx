@@ -11,7 +11,6 @@ import { SettingsPage } from './pages/SettingsPage';
 import { InvestigationReportPage } from './pages/InvestigationReportPage';
 import { LoadingPage } from './pages/LoadingPage';
 import { ErrorStatePage } from './pages/ErrorStatePage';
-import { INITIAL_HISTORY } from './data/mockTokens';
 import { investigateToken, type InvestigationResult } from './services/investigationClient';
 import type {
   AppSettings,
@@ -52,16 +51,16 @@ const MODAL_CONTENT: Record<ModalTopic, { title: string; body: string[] }> = {
     title: 'Important information',
     body: [
       'TokenGuard presents informational signals to support independent research. It does not provide investment advice and does not guarantee that a token is safe.',
-      'The current frontend uses illustrative sample data. Do not use preview reports to make financial decisions.',
+      'Reports contain provider-returned evidence and may be incomplete. Missing evidence is not a safety signal.',
     ],
   },
   status: {
     title: 'Data source status',
     body: [
-      'CoinGecko market data: backend integration pending.',
-      'Solana RPC account checks: backend integration pending.',
-      'Pool and liquidity verification: backend integration pending.',
-      'All sample reports are marked illustrative and are not live assessments.',
+      'Solana mint and supply checks: live RPC integration.',
+      'Market context: CoinGecko integration; unavailable fields remain blank.',
+      'Largest token-account data: provider-dependent and may be unavailable.',
+      'Reports are read-only snapshots and are not safety certifications.',
     ],
   },
 };
@@ -82,7 +81,7 @@ export default function App() {
     readStoredValue('tokenguard:settings', DEFAULT_SETTINGS),
   );
   const [history, setHistory] = useState<HistoryEntry[]>(() =>
-    readStoredValue('tokenguard:history', INITIAL_HISTORY),
+    readStoredValue('tokenguard:history', []),
   );
   const [report, setReport] = useState<TokenReport | null>(null);
   const [error, setError] = useState<{
@@ -244,7 +243,6 @@ export default function App() {
           <LearnPage
             selectedSlug={selectedArticle}
             onSelectArticle={setSelectedArticle}
-            onInvestigateSample={handleInvestigate}
           />
         );
       case 'settings':
@@ -254,8 +252,7 @@ export default function App() {
             historyCount={history.length}
             onUpdateSettings={updateSettings}
             onClearHistory={() => setHistory([])}
-            onInvestigateSample={handleInvestigate}
-            onOpenModal={setModal}
+              onOpenModal={setModal}
           />
         );
       case 'home':
