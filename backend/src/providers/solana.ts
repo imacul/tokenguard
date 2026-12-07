@@ -10,6 +10,8 @@ export interface SolanaMintEvidence {
   freezeAuthority: string | null;
   largestTokenAccounts: Array<{ address: string; amount: string; percentage: number | null }>;
   largestAccountsSharePct: number | null;
+  largestAccountsStatus: 'available' | 'unavailable';
+  largestAccountsError: string | null;
   observedAt: string;
   source: string;
 }
@@ -107,25 +109,36 @@ export async function inspectSolanaMint(
     });
   }
 
-  const [supplyResult, largestResult] = await Promise.all([
-    rpc<{ value: { amount: string } }>(rpcUrl, 'getTokenSupply', [mint]),
-    rpc<{ value: Array<{ address: string; amount: string }> }>(
+  const supplyResult = await rpc<{ value: { amount: string } }>(rpcUrl, 'getTokenSupply', [mint]);
+  const supply = BigInt(supplyResult.value.amount);
+
+  let largestTokenAccounts: SolanaMintEvidence['largestTokenAccounts'] = [];
+  let largestAccountsSharePct: number | null = null;
+  let largestAccountsStatus: SolanaMintEvidence['largestAccountsStatus'] = 'unavailable';
+  let largestAccountsError: string | null = null;
+
+  try {
+    const largestResult = await rpc<{ value: Array<{ address: string; amount: string }> }>(
       rpcUrl,
       'getTokenLargestAccounts',
       [mint],
-    ),
-  ]);
-
-  const supply = BigInt(supplyResult.value.amount);
-  const largestTokenAccounts = largestResult.value.map((item) => {
-    const amount = BigInt(item.amount);
-    return {
-      address: item.address,
-      amount: item.amount,
-      percentage: supply > 0n ? Number((amount * 1000000n) / supply) / 10000 : null,
-    };
-  });
-  const largestTotal = largestResult.value.reduce((total, item) => total + BigInt(item.amount), 0n);
+    );
+    largestTokenAccounts = largestResult.value.map((item) => {
+      const amount = BigInt(item.amount);
+      return {
+        address: item.address,
+        amount: item.amount,
+        percentage: supply > 0n ? Number((amount * 1000000n) / supply) / 10000 : null,
+      };
+    });
+    const largestTotal = largestResult.value.reduce((total, item) => total + BigInt(item.amount), 0n);
+    largestAccountsSharePct = supply > 0n
+      ? Number((largestTotal * 1000000n) / supply) / 10000
+      : null;
+    largestAccountsStatus = 'available';
+  } catch (error) {
+    largestAccountsError = error instanceof Error ? error.message : 'Largest token accounts are unavailable.';
+  }
 
   return {
     mint,
@@ -135,9 +148,9 @@ export async function inspectSolanaMint(
     mintAuthority: readOptionalPubkey(data, 0, 4),
     freezeAuthority: readOptionalPubkey(data, 46, 50),
     largestTokenAccounts,
-    largestAccountsSharePct: supply > 0n
-      ? Number((largestTotal * 1000000n) / supply) / 10000
-      : null,
+    largestAccountsSharePct,
+    largestAccountsStatus,
+    largestAccountsError,
     observedAt: new Date().toISOString(),
     source: rpcUrl,
   };
