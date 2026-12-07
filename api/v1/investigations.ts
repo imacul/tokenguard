@@ -64,22 +64,6 @@ export default async function handler(request: ApiRequest, response: ApiResponse
         source: 'Solana RPC getAccountInfo',
         observedAt: solana.observedAt,
       },
-      {
-        id: 'largest-accounts',
-        severity: 'unknown',
-        title: solana.largestAccountsStatus === 'available' ? 'Largest token accounts inspected' : 'Holder concentration unavailable',
-        explanation: solana.largestAccountsStatus === 'available'
-          ? 'The RPC returns the largest token accounts, not a complete list of unique holders. One wallet may control multiple token accounts, and pool accounts may affect concentration.'
-          : 'The RPC provider did not return largest-token-account data. Holder concentration has not been assessed; this is not evidence of low or high concentration.',
-        evidence: {
-          status: solana.largestAccountsStatus,
-          largestAccounts: solana.largestAccountsStatus === 'available' ? solana.largestTokenAccounts : null,
-          combinedSharePct: solana.largestAccountsStatus === 'available' ? solana.largestAccountsSharePct : null,
-          unavailableReason: solana.largestAccountsError,
-        },
-        source: 'Solana RPC getTokenLargestAccounts + getTokenSupply',
-        observedAt: solana.observedAt,
-      },
     ];
 
     const market = marketResult.status === 'available' ? marketResult.data : null;
@@ -87,7 +71,7 @@ export default async function handler(request: ApiRequest, response: ApiResponse
       id: crypto.randomUUID(),
       mint,
       network: 'solana',
-      status: market && solana.largestAccountsStatus === 'available' ? 'complete' : 'partial',
+      status: market ? 'complete' : 'partial',
       generatedAt: new Date().toISOString(),
       token: {
         name: market?.name ?? null,
@@ -118,22 +102,9 @@ export default async function handler(request: ApiRequest, response: ApiResponse
             status: 'unavailable',
             reason: marketResult.status === 'unavailable' ? marketResult.message : 'Unavailable',
           },
-      holderAccounts: {
-        status: solana.largestAccountsStatus,
-        coverage: 'largest_token_accounts_only',
-        largestAccounts: solana.largestAccountsStatus === 'available' ? solana.largestTokenAccounts : null,
-        combinedSharePct: solana.largestAccountsStatus === 'available' ? solana.largestAccountsSharePct : null,
-        reason: solana.largestAccountsError,
-        warning: 'This is not a complete unique-holder distribution.',
-        source: solana.largestAccountsSource,
-        observedAt: solana.observedAt,
-      },
       findings,
       sources: [
         { name: 'Solana RPC', observedAt: solana.observedAt },
-        ...(solana.largestAccountsSource.startsWith('Solana public RPC')
-          ? [{ name: solana.largestAccountsSource, observedAt: solana.observedAt }]
-          : []),
         ...(market ? [{ name: market.source, observedAt: market.observedAt }] : []),
       ],
     });
