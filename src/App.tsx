@@ -81,7 +81,7 @@ export default function App() {
     readStoredValue('tokenguard:settings', DEFAULT_SETTINGS),
   );
   const [history, setHistory] = useState<HistoryEntry[]>(() =>
-    readStoredValue('tokenguard:history', []),
+    readStoredValue<HistoryEntry[]>('tokenguard:history', []).filter((item) => !item.isIllustrative),
   );
   const [report, setReport] = useState<TokenReport | null>(null);
   const [error, setError] = useState<{
@@ -216,7 +216,6 @@ export default function App() {
           mint={error.mint}
           partialReport={error.partialReport}
           onRetry={() => handleInvestigate(targetMint)}
-          onTrySample={handleInvestigate}
           onViewPartial={(partialReport) => {
             setReport(partialReport);
             setScreen('report');
