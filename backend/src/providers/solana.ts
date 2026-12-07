@@ -1,6 +1,5 @@
 const TOKEN_PROGRAM_ID = 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
 const TOKEN_2022_PROGRAM_ID = 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb';
-const PUBLIC_SOLANA_RPC = 'https://api.mainnet-beta.solana.com';
 
 export interface SolanaMintEvidence {
   mint: string;
@@ -9,11 +8,6 @@ export interface SolanaMintEvidence {
   supply: string;
   mintAuthority: string | null;
   freezeAuthority: string | null;
-  largestTokenAccounts: Array<{ address: string; amount: string; percentage: number | null }>;
-  largestAccountsSharePct: number | null;
-  largestAccountsStatus: 'available' | 'unavailable';
-  largestAccountsError: string | null;
-  largestAccountsSource: string;
   observedAt: string;
   source: string;
 }
@@ -73,27 +67,6 @@ function readOptionalPubkey(bytes: Uint8Array, optionOffset: number, keyOffset: 
     : encodeBase58(bytes.slice(keyOffset, keyOffset + 32));
 }
 
-async function fetchLargestAccounts(mint: string, supply: bigint, rpcUrl: string) {
-  const result = await rpc<{ value: Array<{ address: string; amount: string }> }>(
-    rpcUrl,
-    'getTokenLargestAccounts',
-    [mint, { commitment: 'confirmed' }],
-  );
-  const accounts = result.value.map((item) => {
-    const amount = BigInt(item.amount);
-    return {
-      address: item.address,
-      amount: item.amount,
-      percentage: supply > 0n ? Number((amount * 1000000n) / supply) / 10000 : null,
-    };
-  });
-  const total = result.value.reduce((sum, item) => sum + BigInt(item.amount), 0n);
-  return {
-    accounts,
-    sharePct: supply > 0n ? Number((total * 1000000n) / supply) / 10000 : null,
-  };
-}
-
 export async function inspectSolanaMint(
   mint: string,
   rpcUrl: string,
@@ -127,31 +100,7 @@ export async function inspectSolanaMint(
 
   const supplyResult = await rpc<{ value: { amount: string } }>(rpcUrl, 'getTokenSupply', [mint]);
   const supply = BigInt(supplyResult.value.amount);
-  let largestTokenAccounts: SolanaMintEvidence['largestTokenAccounts'] = [];
-  let largestAccountsSharePct: number | null = null;
-  let largestAccountsStatus: SolanaMintEvidence['largestAccountsStatus'] = 'unavailable';
-  let largestAccountsError: string | null = null;
-  let largestAccountsSource = (() => { try { return new URL(rpcUrl).hostname; } catch { return 'Configured Solana RPC'; } })();
 
-  try {
-    let largest;
-    try {
-      largest = await fetchLargestAccounts(mint, supply, rpcUrl);
-    } catch (primaryError) {
-      const primaryMessage = primaryError instanceof Error ? primaryError.message : 'Primary RPC failed.';
-      // Helius has returned a malformed "10,000,000 pubkeys" error for this standard
-      // one-mint request. Retry this single read-only method against Solana's public RPC.
-      if (!/10000000 pubkeys|10,000,000 pubkeys|HTTP 429/i.test(primaryMessage)) throw primaryError;
-      largestAccountsSource = 'Solana public RPC fallback attempted';
-      largest = await fetchLargestAccounts(mint, supply, PUBLIC_SOLANA_RPC);
-      largestAccountsSource = 'Solana public RPC';
-    }
-    largestTokenAccounts = largest.accounts;
-    largestAccountsSharePct = largest.sharePct;
-    largestAccountsStatus = 'available';
-  } catch (error) {
-    largestAccountsError = error instanceof Error ? error.message : 'Largest token accounts are unavailable.';
-  }
 
   return {
     mint,
@@ -160,11 +109,6 @@ export async function inspectSolanaMint(
     supply: supply.toString(),
     mintAuthority: readOptionalPubkey(data, 0, 4),
     freezeAuthority: readOptionalPubkey(data, 46, 50),
-    largestTokenAccounts,
-    largestAccountsSharePct,
-    largestAccountsStatus,
-    largestAccountsError,
-    largestAccountsSource,
     observedAt: new Date().toISOString(),
     source: (() => { try { return new URL(rpcUrl).hostname; } catch { return 'Configured Solana RPC'; } })(),
   };
