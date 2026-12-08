@@ -223,7 +223,7 @@ export function HistoryPage({
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <TokenAvatar symbol={item.symbol} size={36} />
+                <TokenAvatar symbol={item.symbol} imageUrl={item.imageUrl} size={36} />
                 <div>
                   <div style={{ fontWeight: 500 }}>{item.name}</div>
                   <div className="mono" style={{ fontSize: 11, color: 'var(--muted)' }}>
