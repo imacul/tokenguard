@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 144" fill="none">
+  <defs><linearGradient id="g" x1="12" y1="10" x2="124" y2="126" gradientUnits="userSpaceOnUse"><stop stop-color="#22E6D2"/><stop offset=".52" stop-color="#258BFF"/><stop offset="1" stop-color="#9B4DFF"/></linearGradient></defs>
+  <g transform="translate(4 4)">
+    <rect width="136" height="136" rx="30" fill="#0B1020"/>
+    <path d="M68 14 114 33v32c0 28-19 45-46 57C41 110 22 93 22 65V33l46-19Z" stroke="url(#g)" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M89 43H51c-7 0-12 5-12 12v22c0 7 5 12 12 12h38M39 66h43" stroke="url(#g)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="m101 39 3 8 8 3-8 3-3 8-3-8-8-3 8-3 3-8Z" fill="#D9F7FF"/>
+  </g>
+  <text x="164" y="82" fill="#F4F7FF" font-family="Inter, Arial, sans-serif" font-size="70" font-weight="700" letter-spacing="-3">Emor</text>
+  <text x="168" y="116" fill="#9AA8C4" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="600" letter-spacing="3.2">SOLANA SECURITY INTELLIGENCE</text>
+</svg>
