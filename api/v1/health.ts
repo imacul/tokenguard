@@ -20,7 +20,7 @@ export default function handler(request: ApiRequest, response: ApiResponse): voi
 
   response.status(200).json({
     status: 'ok',
-    service: 'tokenguard-api',
+    service: 'emor-api',
     timestamp: new Date().toISOString(),
   });
 }
