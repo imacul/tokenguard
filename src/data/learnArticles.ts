@@ -74,7 +74,7 @@ export const LEARN_ARTICLES: LearnArticle[] = [
       {
         id: 'how-to-read',
         heading: '02 / Measuring liquidity to market cap',
-        body: 'TokenGuard compares indexed pool liquidity against market capitalization and checks whether LP tokens are locked or burned. When lock coverage is incomplete, lock status is reported as Unknown rather than passed.',
+        body: 'Emor compares indexed pool liquidity against market capitalization and checks whether LP tokens are locked or burned. When lock coverage is incomplete, lock status is reported as Unknown rather than passed.',
         codeExample: `Observed: $386.2K ÷ $4.82M = 8.0%\nReview threshold: < 10.0% flags thin liquidity`,
       },
       {
@@ -99,7 +99,7 @@ export const LEARN_ARTICLES: LearnArticle[] = [
       {
         id: 'how-to-read',
         heading: '02 / Excluding pools and burn accounts',
-        body: 'Raw top-holder lists can be misleading if DEX pools or burn addresses are counted as whales. TokenGuard excludes known pools and burn accounts before calculating top-10 share.',
+        body: 'Raw top-holder lists can be misleading if DEX pools or burn addresses are counted as whales. Emor excludes known pools and burn accounts before calculating top-10 share.',
         codeExample: `Method: Top 10 wallets / circulating supply\nExcludes: Known pools + burn accounts`,
       },
       {
@@ -124,7 +124,7 @@ export const LEARN_ARTICLES: LearnArticle[] = [
       {
         id: 'how-to-read',
         heading: '02 / Auditing active extensions',
-        body: 'TokenGuard checks which token program owns the mint account. Legacy SPL Token mints cannot execute Token-2022 extensions; Token-2022 mints list their enabled extensions explicitly.',
+        body: 'Emor checks which token program owns the mint account. Legacy SPL Token mints cannot execute Token-2022 extensions; Token-2022 mints list their enabled extensions explicitly.',
         codeExample: `"ownerProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA" // Legacy SPL`,
       },
       {
@@ -149,7 +149,7 @@ export const LEARN_ARTICLES: LearnArticle[] = [
       {
         id: 'unknown-rule',
         heading: '02 / Never treat Unknown as a pass',
-        body: 'When an external provider is unavailable or LP lock registries lack coverage, TokenGuard marks the check Unknown rather than guessing or hiding uncertainty.',
+        body: 'When an external provider is unavailable or LP lock registries lack coverage, Emor marks the check Unknown rather than guessing or hiding uncertainty.',
       },
       {
         id: 'checklist',
