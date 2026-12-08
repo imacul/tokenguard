@@ -110,7 +110,7 @@ export function HomePage({ history, timestampMode, onInvestigate, onInvestigateW
       {recent.length === 0 ? <div className="card"><p className="muted-copy">No live investigations saved in this browser yet. Your first real report will appear here.</p></div> : <div className="data-table-card">
         <div className="data-table-head"><span>TOKEN</span><span>STATUS</span><span>KEY SIGNAL</span><span>CHECKED ({timestampMode})</span><span /></div>
         {recent.map((item) => <button key={item.id} type="button" className="data-table-row" onClick={() => onInvestigate(item.mint)} style={{ width: '100%', textAlign: 'left', color: 'inherit', background: 'transparent', border: 0 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}><TokenAvatar symbol={item.symbol} size={36} /><div><div>{item.name}</div><div className="mono" style={{ fontSize: 11, color: 'var(--muted)' }}>{item.symbol} · Solana</div></div></div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}><TokenAvatar symbol={item.symbol} imageUrl={item.imageUrl} size={36} /><div><div>{item.name}</div><div className="mono" style={{ fontSize: 11, color: 'var(--muted)' }}>{item.symbol} · Solana</div></div></div>
           <StatusBadge status={item.classification} /><span className="muted-copy" style={{ fontSize: 12 }}>{item.keySignal}</span><span className="muted-copy" style={{ fontSize: 12 }}>{formatTimestamp(item.checkedUtc, timestampMode, true)}</span><ArrowRight size={16} />
         </button>)}
       </div>}
