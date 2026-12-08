@@ -108,6 +108,7 @@ export interface HistoryEntry {
   mint: string;
   name: string;
   symbol: string;
+  imageUrl?: string | null;
   classification: RiskClassification;
   keySignal: string;
   checkedUtc: string;
