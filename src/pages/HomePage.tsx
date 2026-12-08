@@ -83,7 +83,7 @@ export function HomePage({ history, timestampMode, onInvestigate, onInvestigateW
             <span style={{ minWidth: 0, flex: 1, display: 'flex', flexDirection: 'column', gap: 3 }}>
               <span style={{ fontWeight: 600 }}>{token.name} <span style={{ color: 'var(--muted)', fontWeight: 400 }}>({token.symbol})</span></span>
               <span className="mono" style={{ color: 'var(--muted)', fontSize: 10, overflowWrap: 'anywhere' }}>{token.mint}</span>
-              <span style={{ color: 'var(--muted)', fontSize: 10 }}>Solana · CoinGecko indexed{token.liquidityUsd !== null ? ` · Pool liquidity $\u007btoken.liquidityUsd.toLocaleString(undefined, { maximumFractionDigits: 0 })\u007d` : ''}</span>
+              <span style={{ color: 'var(--muted)', fontSize: 10 }}>Solana · CoinGecko indexed</span>
             </span>
             <ArrowRight size={16} color="var(--primary)" />
           </button>)}
