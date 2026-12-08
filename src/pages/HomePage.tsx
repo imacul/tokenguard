@@ -1,9 +1,10 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { ArrowRight, BookOpen, Search, Shield } from 'lucide-react';
 import type { HistoryEntry, TimestampMode } from '../types/tokenguard';
 import { formatTimestamp } from '../utils/formatters';
 import { StatusBadge } from '../components/ui/StatusBadge';
 import { TokenAvatar } from '../components/ui/TokenAvatar';
+import { searchSolanaTokens, type TokenSearchResult } from '../services/tokenSearchClient';
 
 interface HomePageProps {
   history: HistoryEntry[];
@@ -17,6 +18,40 @@ export function HomePage({ history, timestampMode, onInvestigate, onInvestigateW
   const [address, setAddress] = useState('');
   const [walletAddress, setWalletAddress] = useState('');
   const [walletMint, setWalletMint] = useState('');
+  const [tokenQuery, setTokenQuery] = useState('');
+  const [tokenResults, setTokenResults] = useState<TokenSearchResult[]>([]);
+  const [tokenSearchLoading, setTokenSearchLoading] = useState(false);
+  const [tokenSearchMessage, setTokenSearchMessage] = useState('');
+  useEffect(() => {
+    const query = tokenQuery.trim();
+    if (query.length < 2) {
+      setTokenResults([]);
+      setTokenSearchLoading(false);
+      setTokenSearchMessage('');
+      return;
+    }
+    let cancelled = false;
+    setTokenSearchLoading(true);
+    setTokenSearchMessage('');
+    const timer = window.setTimeout(() => {
+      void searchSolanaTokens(query).then((result) => {
+        if (cancelled) return;
+        if (result.ok) {
+          setTokenResults(result.tokens);
+          setTokenSearchMessage(result.tokens.length ? '' : 'No matching Solana tokens were returned. Try another name, symbol or mint address.');
+        } else {
+          setTokenResults([]);
+          setTokenSearchMessage(result.message);
+        }
+      }).finally(() => {
+        if (!cancelled) setTokenSearchLoading(false);
+      });
+    }, 350);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [tokenQuery]);
   const submit = (event: FormEvent) => { event.preventDefault(); onInvestigate(address); };
   const recent = history.filter((item) => !item.isIllustrative).slice(0, 3);
   return <>
@@ -34,14 +69,34 @@ export function HomePage({ history, timestampMode, onInvestigate, onInvestigateW
           <p className="muted-copy" style={{ fontSize: 13 }}>TokenGuard checks mint permissions, token program details and market context. It shows the evidence behind each observation without claiming a token is safe.</p>
         </div>
       </div>
-      <form onSubmit={submit} className="card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-        <h2 style={{ margin: 0, fontSize: 16 }}>Investigate a Solana token</h2>
-        <div className="search-action-row" style={{ display: 'flex', gap: 12 }}>
-          <div className="input-box"><Search size={18} color="#8491A8" /><input value={address} onChange={(event) => setAddress(event.target.value)} placeholder="Paste a Solana token mint address" aria-label="Solana token mint address" /></div>
-          <button type="submit" className="btn-primary"><span>Investigate token</span><ArrowRight size={16} /></button>
+      <section className="card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div>
+          <h2 style={{ margin: 0, fontSize: 16 }}>Find a Solana token</h2>
+          <p className="muted-copy" style={{ margin: '6px 0 0', fontSize: 12 }}>Search by token name, ticker or mint address. Select the exact token you want to investigate.</p>
         </div>
-        <p className="muted-copy" style={{ margin: 0, fontSize: 12 }}>Enter a mint address, not a wallet or pool address. TokenGuard never signs or submits transactions.</p>
-      </form>
+        <div className="input-box"><Search size={18} color="#8491A8" /><input value={tokenQuery} onChange={(event) => setTokenQuery(event.target.value)} placeholder="Search USDC, Raydium, BONK or paste a mint..." aria-label="Search Solana tokens" /></div>
+        {tokenSearchLoading && <p className="muted-copy" style={{ fontSize: 12 }}>Searching CoinGecko's Solana token index…</p>}
+        {tokenSearchMessage && <p role="status" className="muted-copy" style={{ fontSize: 12 }}>{tokenSearchMessage}</p>}
+        {tokenResults.length > 0 && <div style={{ display: 'flex', flexDirection: 'column', border: '1px solid var(--border)', borderRadius: 10, overflow: 'hidden' }}>
+          {tokenResults.map((token) => <button key={token.mint} type="button" onClick={() => onInvestigate(token.mint)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '13px 14px', width: '100%', textAlign: 'left', color: 'var(--text)', background: 'var(--surface-inset)', border: 0, borderBottom: '1px solid var(--border)', cursor: 'pointer' }}>
+            <TokenAvatar symbol={token.symbol} imageUrl={token.imageUrl} size={38} />
+            <span style={{ minWidth: 0, flex: 1, display: 'flex', flexDirection: 'column', gap: 3 }}>
+              <span style={{ fontWeight: 600 }}>{token.name} <span style={{ color: 'var(--muted)', fontWeight: 400 }}>({token.symbol})</span></span>
+              <span className="mono" style={{ color: 'var(--muted)', fontSize: 10, overflowWrap: 'anywhere' }}>{token.mint}</span>
+              <span style={{ color: 'var(--muted)', fontSize: 10 }}>Solana · CoinGecko indexed{token.liquidityUsd !== null ? ` · Pool liquidity $\u007btoken.liquidityUsd.toLocaleString(undefined, { maximumFractionDigits: 0 })\u007d` : ''}</span>
+            </span>
+            <ArrowRight size={16} color="var(--primary)" />
+          </button>)}
+        </div>}
+        <p className="muted-copy" style={{ margin: 0, fontSize: 11 }}>Search results are discovery matches, not verified or endorsed tokens. Check the mint address carefully; names and tickers can be copied.</p>
+        <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingTop: 12, borderTop: '1px solid var(--border)' }}>
+          <label htmlFor="manual-token-mint" style={{ fontSize: 12, color: 'var(--muted)' }}>Or investigate using a mint address directly</label>
+          <div className="search-action-row" style={{ display: 'flex', gap: 12 }}>
+            <div className="input-box"><Search size={18} color="#8491A8" /><input id="manual-token-mint" value={address} onChange={(event) => setAddress(event.target.value)} placeholder="Paste a Solana token mint address" aria-label="Solana token mint address" /></div>
+            <button type="submit" className="btn-primary"><span>Investigate token</span><ArrowRight size={16} /></button>
+          </div>
+        </form>
+      </section>
       <form onSubmit={(event) => { event.preventDefault(); onInvestigateWallet(walletAddress, walletMint); }} className="card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <div><h2 style={{ margin: 0, fontSize: 16 }}>Investigate a wallet</h2><p className="muted-copy" style={{ margin: '6px 0 0', fontSize: 12 }}>Review token accounts, balances, frozen states, delegates and close authorities using a public address. No wallet connection or signing.</p></div>
         <div className="input-box"><Search size={18} color="#8491A8" /><input value={walletAddress} onChange={(event) => setWalletAddress(event.target.value)} placeholder="Paste a Solana public wallet address" aria-label="Solana public wallet address" /></div>
