@@ -24,6 +24,6 @@ export async function searchSolanaTokens(query: string): Promise<TokenSearchResp
     }
     return { ok: true, tokens: Array.isArray(payload.tokens) ? payload.tokens : [] };
   } catch {
-    return { ok: false, message: 'Could not reach TokenGuard. Check your connection and try again.' };
+    return { ok: false, message: 'Could not reach Emor. Check your connection and try again.' };
   }
 }
