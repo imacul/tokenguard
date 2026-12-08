@@ -1,6 +1,7 @@
 export interface CoinGeckoTokenEvidence {
   name: string | null;
   symbol: string | null;
+  imageUrl: string | null;
   priceUsd: number | null;
   marketCapUsd: number | null;
   fdvUsd: number | null;
@@ -90,6 +91,9 @@ export async function fetchCoinGeckoToken(
     symbol: typeof attributes.symbol === 'string'
       ? attributes.symbol
       : typeof infoAttributes.symbol === 'string' ? infoAttributes.symbol : null,
+    imageUrl: typeof infoAttributes.image_url === 'string' && /^https:\/\//i.test(infoAttributes.image_url)
+      ? infoAttributes.image_url
+      : null,
     priceUsd,
     marketCapUsd,
     fdvUsd,
