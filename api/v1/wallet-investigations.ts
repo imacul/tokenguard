@@ -34,8 +34,9 @@ export default async function handler(request: ApiRequest, response: ApiResponse
   const environment = readServerEnvironment();
   const observedAt = new Date().toISOString();
   try {
-    // A mint filter returns matching token accounts across token programs in one query.
-    // Without a mint filter, query each program separately.
+    // Query both token programs. Apply an optional mint filter locally so Token-2022
+    // holdings are not silently omitted when the user scopes the investigation to a mint.
+    const programsToQuery = TOKEN_PROGRAMS;
     const results = await Promise.all(programsToQuery.map(async (program) => {
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 10000);
@@ -47,7 +48,7 @@ export default async function handler(request: ApiRequest, response: ApiResponse
             jsonrpc: '2.0',
             id: 'wallet-token-accounts',
             method: 'getTokenAccountsByOwner',
-            params: [wallet, mint ? { mint } : { programId: program.id }, { encoding: 'jsonParsed', commitment: 'confirmed' }],
+            params: [wallet, { programId: program.id }, { encoding: 'jsonParsed', commitment: 'confirmed' }],
           }),
           signal: controller.signal,
         });
@@ -81,7 +82,7 @@ export default async function handler(request: ApiRequest, response: ApiResponse
       } finally { clearTimeout(timeout); }
     }));
 
-    const accounts = results.flat();
+    const accounts = results.flat().filter((account) => !mint || account.mint === mint);
     const findings = accounts.flatMap((account) => {
       const items: Array<{ severity: 'warning'; code: string; message: string; tokenAccount: string; mint: string | null }> = [];
       if (account.state === 'frozen') items.push({ severity: 'warning', code: 'FROZEN_ACCOUNT', message: 'This token account is frozen and cannot transfer tokens until thawed.', tokenAccount: account.tokenAccount, mint: account.mint });
