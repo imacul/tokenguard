@@ -42,7 +42,7 @@ export function InvestigationReportPage({ report, currency, timestampMode, onBac
       </div>
       <section className="card" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-          <TokenAvatar symbol={report.symbol} size={52} />
+          <TokenAvatar symbol={report.symbol} imageUrl={report.imageUrl} size={52} />
           <div><h1 className="page-title">{report.name}</h1><span className="mono" style={{ color: 'var(--muted)', fontSize: 12 }}>{report.symbol} · {report.network}</span></div>
         </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
