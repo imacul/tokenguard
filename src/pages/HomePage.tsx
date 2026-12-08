@@ -58,7 +58,7 @@ export function HomePage({ history, timestampMode, onInvestigate, onInvestigateW
     <section style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
       <div className="hero-intro-grid">
         <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-          <span className="overline overline-lg">SOLANA TOKEN SECURITY</span>
+          <span className="overline overline-lg">SOLANA SECURITY INTELLIGENCE</span>
           <h1 className="display-title">Understand before<br />you interact.</h1>
           <p className="muted-copy" style={{ fontSize: 16, maxWidth: 600 }}>Investigate a Solana token using observable on-chain and market evidence. See what was verified, where it came from, and what remains unknown.</p>
           <div className="hero-benefits"><span style={{ color: 'var(--success)' }}>✓ No wallet connection</span><span style={{ color: 'var(--muted)' }}>✓ Read-only investigation</span></div>
@@ -66,7 +66,7 @@ export function HomePage({ history, timestampMode, onInvestigate, onInvestigateW
         <div className="card desktop-only" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           <Shield size={20} color="#8B7CFF" />
           <strong>Evidence, not a verdict</strong>
-          <p className="muted-copy" style={{ fontSize: 13 }}>TokenGuard checks mint permissions, token program details and market context. It shows the evidence behind each observation without claiming a token is safe.</p>
+          <p className="muted-copy" style={{ fontSize: 13 }}>Emor checks mint permissions, token program details and market context. It shows the evidence behind each observation without claiming a token is safe.</p>
         </div>
       </div>
       <section className="card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
