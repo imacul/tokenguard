@@ -150,7 +150,7 @@ export default async function handler(request: ApiRequest, response: ApiResponse
       observedAt, accountCount: accounts.length, displayedAccountCount: Math.min(accounts.length, 100),
       accounts: accounts.slice(0, 100), findings, tokenEvidence, assessment,
       coverage: {
-        checked: ['Token-account balances and states returned by Solana RPC', 'Frozen status, delegate and close authority for returned accounts', 'On-chain mint and freeze authority status for each distinct detected token mint', 'Recognized issuer identity for canonical native USDC on Solana (limited exact-mint registry)', 'Token identity and market context when indexed by CoinGecko'],
+        checked: ['Token-account balances and states returned by Solana RPC', 'Frozen status, delegate and close authority for returned accounts', 'On-chain mint and freeze authority status for each distinct detected token mint', ...(tokenEvidence.some((asset) => asset.issuerName === 'Circle') ? ['Recognized issuer identity for canonical native USDC on Solana (limited exact-mint registry)'] : []), 'Token identity and market context when indexed by CoinGecko'],
         notChecked: ['Native SOL balance and account rent', 'Complete historical transaction activity', 'USDC reserve backing, redemption conditions, and current issuer policy or blocklist status', 'Destination-address risk before a future transfer', 'All Token-2022 extensions and every possible program-specific risk'],
       },
       limitations: [
