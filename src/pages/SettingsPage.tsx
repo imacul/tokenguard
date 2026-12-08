@@ -206,11 +206,11 @@ export function SettingsPage({
             </div>
           </div>
 
-          {/* About TokenGuard */}
+          {/* About Emor */}
           <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-            <h2 className="section-title">About TokenGuard</h2>
+            <h2 className="section-title">About Emor</h2>
             <p className="muted-copy">
-              Solana token intelligence for making informed decisions. Reports describe observed
+              Emor is Solana security intelligence for making informed decisions. Reports describe observed
               evidence, not a guarantee of safety.
             </p>
             <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', fontSize: 12, color: 'var(--primary)' }}>
