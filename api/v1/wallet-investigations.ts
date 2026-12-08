@@ -9,6 +9,13 @@ function sendError(response: ApiResponse, status: number, code: string, message:
   response.status(status).json({ error: { code, message } });
 }
 
+const KNOWN_ISSUERS: Record<string, { name: string; context: string }> = {
+  'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v': {
+    name: 'Circle',
+    context: 'This is Circle-issued native USDC on Solana. Circle operates issuer-level minting and blocklisting controls. Their presence is an issuer-centralization and freezeability consideration; it is not evidence that this wallet is compromised or that this account is currently frozen.',
+  },
+};
+
 const TOKEN_PROGRAMS = [
   { id: 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA', name: 'SPL Token' },
   { id: 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb', name: 'Token-2022' },
@@ -96,13 +103,19 @@ export default async function handler(request: ApiRequest, response: ApiResponse
       try {
         const solana = await inspectSolanaMint(assetMint, environment.solanaRpcUrl);
         const market = await fetchCoinGeckoToken(assetMint, environment.coingeckoApiKey).catch(() => null);
+        const issuer = KNOWN_ISSUERS[assetMint] ?? null;
         const warnings: string[] = [];
-        if (solana.mintAuthority) warnings.push('An active mint authority can authorize additional token supply.');
-        if (solana.freezeAuthority) warnings.push('An active freeze authority can freeze token accounts.');
+        if (issuer) {
+          if (solana.mintAuthority || solana.freezeAuthority) warnings.push(`${issuer.name} issuer-level controls are active. These controls can affect token supply or transferability; review the issuer context below rather than interpreting them as a wallet compromise alert.`);
+        } else {
+          if (solana.mintAuthority) warnings.push('An active mint authority can authorize additional token supply.');
+          if (solana.freezeAuthority) warnings.push('An active freeze authority can freeze token accounts.');
+        }
         return {
           mint: assetMint, status: 'available' as const,
           tokenProgram: solana.ownerProgram, decimals: solana.decimals,
           mintAuthority: solana.mintAuthority, freezeAuthority: solana.freezeAuthority,
+          issuerName: issuer?.name ?? null, issuerContext: issuer?.context ?? null,
           name: market?.name ?? null, symbol: market?.symbol ?? null,
           priceUsd: market?.priceUsd ?? null, marketCapUsd: market?.marketCapUsd ?? null,
           liquidityUsd: market?.liquidityUsd ?? null, marketObservedAt: market?.observedAt ?? null,
@@ -114,7 +127,7 @@ export default async function handler(request: ApiRequest, response: ApiResponse
         return {
           mint: assetMint, status: 'unavailable' as const,
           name: null, symbol: null, tokenProgram: null, decimals: null,
-          mintAuthority: null, freezeAuthority: null, priceUsd: null,
+          mintAuthority: null, freezeAuthority: null, issuerName: null, issuerContext: null, priceUsd: null,
           marketCapUsd: null, liquidityUsd: null, marketObservedAt: null,
           marketWarnings: [],
           error: error instanceof Error ? error.message : 'Token evidence could not be retrieved.',
@@ -124,12 +137,13 @@ export default async function handler(request: ApiRequest, response: ApiResponse
     }));
 
     const hasAssetEvidenceGap = tokenEvidence.some((asset) => asset.status === 'unavailable');
-    const hasPermissionWarnings = findings.length > 0 || tokenEvidence.some((asset) => asset.status === 'available' && (asset.mintAuthority || asset.freezeAuthority));
+    const hasPermissionWarnings = findings.length > 0 || tokenEvidence.some((asset) => asset.status === 'available' && !asset.issuerName && (asset.mintAuthority || asset.freezeAuthority));
+    const hasKnownIssuerControls = tokenEvidence.some((asset) => asset.status === 'available' && Boolean(asset.issuerName) && (asset.mintAuthority || asset.freezeAuthority));
     const assessment = hasPermissionWarnings
       ? { level: 'elevated' as const, headline: 'Permissions or account warnings found', summary: 'At least one inspected token or token account has an active permission or account condition that deserves review. This is a risk signal, not proof of malicious activity.' }
       : hasAssetEvidenceGap || tokenEvidence.length === 0
         ? { level: 'insufficient_evidence' as const, headline: 'Insufficient evidence', summary: 'The wallet holdings were returned, but one or more token mints could not be fully inspected, or no token mint was available to assess. Do not treat missing evidence as a clean result.' }
-        : { level: 'lower_observed_risk' as const, headline: 'No flagged permission issue in checks performed', summary: 'The inspected token mints had no active mint or freeze authority, and the returned token accounts had no frozen state, delegate, or separate close authority. This is limited evidence, not a guarantee that the wallet or assets are safe.' };
+        : { level: 'lower_observed_risk' as const, headline: hasKnownIssuerControls ? 'No flagged wallet-account issue; issuer controls present' : 'No flagged permission issue in checks performed', summary: hasKnownIssuerControls ? 'No frozen state, delegate, or separate close authority was detected in the returned wallet accounts. A recognized token issuer has active mint or freeze controls; these create issuer-level centralization and freezeability considerations, explained with the asset, but do not by themselves indicate a compromised wallet.' : 'The inspected token mints had no active mint or freeze authority, and the returned token accounts had no frozen state, delegate, or separate close authority. This is limited evidence, not a guarantee that the wallet or assets are safe.' };
 
     response.status(200).json({
       id: crypto.randomUUID(), wallet, network: 'solana-mainnet', filterMint: mint,
