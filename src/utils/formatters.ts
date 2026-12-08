@@ -80,7 +80,7 @@ export function downloadReportJson(report: TokenReport): void {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `tokenguard-${report.symbol.toLowerCase()}-${report.mint.slice(0, 8)}.json`;
+  a.download = `emor-${report.symbol.toLowerCase()}-${report.mint.slice(0, 8)}.json`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
