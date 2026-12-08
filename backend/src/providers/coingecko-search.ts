@@ -1,4 +1,4 @@
-import { isValidSolanaAddress } from '../utils/solana-address';
+import { isValidSolanaAddress } from '../utils/solana-address.js';
 
 export interface SolanaTokenSearchResult {
   mint: string;
