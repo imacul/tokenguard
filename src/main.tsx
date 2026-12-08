@@ -6,7 +6,7 @@ import './styles/tokens.css';
 const rootElement = document.getElementById('root');
 
 if (!rootElement) {
-  throw new Error('TokenGuard could not find the root element.');
+  throw new Error('Emor could not find the root element.');
 }
 
 createRoot(rootElement).render(
