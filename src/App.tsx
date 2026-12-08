@@ -52,7 +52,7 @@ const MODAL_CONTENT: Record<ModalTopic, { title: string; body: string[] }> = {
   terms: {
     title: 'Important information',
     body: [
-      'TokenGuard presents informational signals to support independent research. It does not provide investment advice and does not guarantee that a token is safe.',
+      'Emor presents informational signals to support independent research. It does not provide investment advice and does not guarantee that a token is safe.',
       'Reports contain provider-returned evidence and may be incomplete. Missing evidence is not a safety signal.',
     ],
   },
