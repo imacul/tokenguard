@@ -138,6 +138,7 @@ export default function App() {
           mint: result.report.mint,
           name: result.report.name,
           symbol: result.report.symbol,
+          imageUrl: result.report.imageUrl ?? null,
           classification: result.report.classification,
           keySignal: result.report.keySignal,
           checkedUtc: result.report.snapshotUtc,
