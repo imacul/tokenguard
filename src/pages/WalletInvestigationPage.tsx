@@ -10,7 +10,7 @@ export function WalletInvestigationPage({ report, onBack }: { report: WalletInve
   const copy = async (value: string, key: string) => {
     try { await navigator.clipboard.writeText(value); setCopied(key); window.setTimeout(() => setCopied(null), 1500); } catch { setCopied(null); }
   };
-  const assessmentTone = report.assessment.level === 'elevated' ? 'var(--danger)' : report.assessment.level === 'lower_observed_risk' ? 'var(--success)' : 'var(--warning)';
+  const assessmentTone = report.assessment.level === 'elevated' ? 'var(--danger)' : report.assessment.headline.includes('issuer controls present') ? 'var(--warning)' : report.assessment.level === 'lower_observed_risk' ? 'var(--success)' : 'var(--warning)';
   const assetsByMint = new Map(report.tokenEvidence.map((asset) => [asset.mint, asset]));
   const assetMints = [...new Set(report.accounts.map((account) => account.mint).filter((mint): mint is string => Boolean(mint)))];
 
@@ -62,6 +62,7 @@ export function WalletInvestigationPage({ report, onBack }: { report: WalletInve
               <div className="muted-copy" style={{ fontSize: 12 }}>Mint authority: {asset.mintAuthority ? 'Active — can authorize additional supply' : 'Disabled — no mint authority set'}</div>
               <div className="muted-copy" style={{ fontSize: 12 }}>Freeze authority: {asset.freezeAuthority ? 'Active — can freeze token accounts' : 'Disabled — no freeze authority set'}</div>
               <div className="muted-copy" style={{ fontSize: 12 }}>Program: {asset.tokenProgram === 'spl-token' ? 'Solana Token Program (SPL Token)' : asset.tokenProgram === 'token-2022' ? 'Token-2022' : asset.tokenProgram}</div>
+              {asset.issuerName && asset.issuerContext && <div style={{ border: '1px solid var(--border)', borderRadius: 10, padding: 12, display: 'flex', flexDirection: 'column', gap: 6 }}><strong style={{ fontSize: 12 }}>Recognized issuer: {asset.issuerName}</strong><p className="muted-copy" style={{ margin: 0, fontSize: 12 }}>{asset.issuerContext}</p></div>}
               {asset.warnings.map((warning) => <p className="muted-copy" key={warning} style={{ color: 'var(--warning)', margin: 0, fontSize: 12 }}>{warning}</p>)}
               {asset.marketWarnings.map((warning) => <p className="muted-copy" key={warning} style={{ margin: 0, fontSize: 12 }}>Market-data note: {warning}</p>)}
             </div>
