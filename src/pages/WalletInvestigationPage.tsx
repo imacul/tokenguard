@@ -10,7 +10,7 @@ export function WalletInvestigationPage({ report, onBack }: { report: WalletInve
   const copy = async (value: string, key: string) => {
     try { await navigator.clipboard.writeText(value); setCopied(key); window.setTimeout(() => setCopied(null), 1500); } catch { setCopied(null); }
   };
-  const downloadPdf = () => { const previousTitle = document.title; document.title = `TokenGuard-wallet-report-${report.wallet.slice(0, 8)}`; window.print(); document.title = previousTitle; };
+  const downloadPdf = () => { const previousTitle = document.title; document.title = `Emor-wallet-report-${report.wallet.slice(0, 8)}`; window.print(); document.title = previousTitle; };
   const assessmentTone = report.assessment.level === 'elevated' ? 'var(--danger)' : report.assessment.headline.includes('issuer controls present') ? 'var(--warning)' : report.assessment.level === 'lower_observed_risk' ? 'var(--success)' : 'var(--warning)';
   const assetsByMint = new Map(report.tokenEvidence.map((asset) => [asset.mint, asset]));
   const assetMints = [...new Set(report.accounts.map((account) => account.mint).filter((mint): mint is string => Boolean(mint)))];
@@ -87,13 +87,13 @@ export function WalletInvestigationPage({ report, onBack }: { report: WalletInve
     </section>
 
     <section className="card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <strong>What TokenGuard checked</strong>
+      <strong>What Emor checked</strong>
       <ul className="muted-copy">{report.coverage.checked.map((item) => <li key={item}>{item}</li>)}</ul>
       <strong>What remains unchecked</strong>
       <ul className="muted-copy">{report.coverage.notChecked.map((item) => <li key={item}>{item}</li>)}</ul>
       <strong>Important limitations</strong>
       <ul className="muted-copy">{report.limitations.map((item) => <li key={item}>{item}</li>)}</ul>
-      <p className="muted-copy" style={{ fontSize: 11 }}>Never share your seed phrase or private key. TokenGuard only needs a public address. It does not connect to your wallet or move funds.</p>
+      <p className="muted-copy" style={{ fontSize: 11 }}>Never share your seed phrase or private key. Emor only needs a public address. It does not connect to your wallet or move funds.</p>
     </section>
   </div>;
 }
