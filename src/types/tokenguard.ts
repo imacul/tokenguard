@@ -64,6 +64,7 @@ export interface TokenReport {
   mint: string;
   name: string;
   symbol: string;
+  imageUrl?: string | null;
   network: string;
   classification: RiskClassification;
   verdictHeadline: string;
