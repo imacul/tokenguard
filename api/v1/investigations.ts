@@ -1,7 +1,7 @@
-import { readServerEnvironment } from '../../backend/src/config/env';
-import { fetchCoinGeckoToken } from '../../backend/src/providers/coingecko';
-import { inspectSolanaMint } from '../../backend/src/providers/solana';
-import { isValidSolanaAddress } from '../../backend/src/utils/solana-address';
+import { readServerEnvironment } from '../../backend/src/config/env.js';
+import { fetchCoinGeckoToken } from '../../backend/src/providers/coingecko.js';
+import { inspectSolanaMint } from '../../backend/src/providers/solana.js';
+import { isValidSolanaAddress } from '../../backend/src/utils/solana-address.js';
 
 interface ApiRequest {
   method?: string;
