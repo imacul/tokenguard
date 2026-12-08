@@ -39,7 +39,7 @@ const ERROR_COPY: Record<
     glyph: '△',
     title: 'This token is not supported',
     description:
-      'TokenGuard could not read this account as a supported Solana token mint. Make sure the address is a mint, not a wallet or pool address.',
+      'Emor could not read this account as a supported Solana token mint. Make sure the address is a mint, not a wallet or pool address.',
     primaryCta: 'Investigate another token',
     outcomeTitle: 'Account could not be evaluated',
     outcomeBody: 'No risk classification was assigned. An unsupported token is not necessarily unsafe.',
