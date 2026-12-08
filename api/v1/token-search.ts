@@ -1,5 +1,5 @@
-import { readServerEnvironment } from '../../backend/src/config/env';
-import { searchSolanaTokens } from '../../backend/src/providers/coingecko-search';
+import { readServerEnvironment } from '../../backend/src/config/env.js';
+import { searchSolanaTokens } from '../../backend/src/providers/coingecko-search.js';
 
 interface ApiRequest {
   method?: string;
