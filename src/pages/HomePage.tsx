@@ -88,7 +88,7 @@ export function HomePage({ history, timestampMode, onInvestigate, onInvestigateW
             <ArrowRight size={16} color="var(--primary)" />
           </button>)}
         </div>}
-        <p className="muted-copy" style={{ margin: 0, fontSize: 11 }}>Search results are discovery matches, not verified or endorsed tokens. Check the mint address carefully; names and tickers can be copied.</p>
+        <p className="muted-copy" style={{ margin: 0, fontSize: 11 }}>Search results cover tokens CoinGecko has indexed with Solana pool data; they are not a complete registry of every minted token, and are not verified or endorsed. Names and tickers can be copied, so check the mint address carefully.</p>
         <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingTop: 12, borderTop: '1px solid var(--border)' }}>
           <label htmlFor="manual-token-mint" style={{ fontSize: 12, color: 'var(--muted)' }}>Or investigate using a mint address directly</label>
           <div className="search-action-row" style={{ display: 'flex', gap: 12 }}>
