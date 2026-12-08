@@ -20,7 +20,7 @@ interface ApiInvestigation {
   network: string;
   status: 'complete' | 'partial';
   generatedAt: string;
-  token: { name: string | null; symbol: string | null; decimals: number; supplyBaseUnits: string; tokenProgram: string };
+  token: { name: string | null; symbol: string | null; imageUrl?: string | null; decimals: number; supplyBaseUnits: string; tokenProgram: string };
   authorities: { mint: string | null; freeze: string | null };
   market: {
     status: 'available' | 'unavailable';
@@ -85,6 +85,7 @@ function toReport(data: ApiInvestigation): TokenReport {
     mint: data.mint,
     name: data.token.name || 'Unknown token',
     symbol: data.token.symbol || '—',
+    imageUrl: data.token.imageUrl ?? null,
     network: 'Solana Mainnet',
     classification: classificationResult,
     verdictHeadline: data.status === 'partial' ? 'Partial evidence' : classificationResult === 'no_issue' ? 'Lower observed risk in checks performed' : classificationResult === 'unknown' ? 'Insufficient evidence' : classificationResult === 'high_risk' ? 'High-priority warning' : 'Active permissions found',
