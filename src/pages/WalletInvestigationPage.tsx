@@ -49,6 +49,7 @@ export function WalletInvestigationPage({ report, onBack }: { report: WalletInve
             <div><strong style={{ fontSize: 16 }}>{asset?.name || asset?.symbol || 'Unidentified token'}</strong><div className="muted-copy" style={{ fontSize: 12 }}>{asset?.symbol || 'Token'} · {holdings.length} account{holdings.length === 1 ? '' : 's'}</div></div>
             <div style={{ textAlign: 'right' }}><strong style={{ fontSize: 18 }}>{balanceKnown ? total.toLocaleString(undefined, { maximumFractionDigits: 9 }) : 'Balance unavailable'}</strong><div className="muted-copy" style={{ fontSize: 11 }}>Token units</div></div>
           </div>
+          {asset?.status === 'available' && balanceKnown && asset.priceUsd !== null && <div className="muted-copy" style={{ fontSize: 12 }}>Indicative holding value: <strong>{money(total * asset.priceUsd)}</strong> <span style={{ fontSize: 11 }}>(balance × latest indexed token price; not a guaranteed sale value)</span></div>}
           <div className="mono" style={{ fontSize: 11, overflowWrap: 'anywhere' }}>Mint: {mint}</div>
           {asset?.status === 'available' ? <>
             <div className="grid-3">
