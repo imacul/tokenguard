@@ -7,6 +7,7 @@ export interface WalletTokenEvidence {
   mint: string; status: 'available' | 'unavailable';
   name: string | null; symbol: string | null; tokenProgram: string | null; decimals: number | null;
   mintAuthority: string | null; freezeAuthority: string | null;
+  issuerName: string | null; issuerContext: string | null;
   priceUsd: number | null; marketCapUsd: number | null; liquidityUsd: number | null;
   marketObservedAt: string | null; marketWarnings: string[];
   source: string; observedAt: string; warnings: string[]; error?: string;
