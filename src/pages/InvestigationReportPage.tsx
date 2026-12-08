@@ -21,7 +21,7 @@ export function InvestigationReportPage({ report, currency, timestampMode, onBac
     try { await navigator.clipboard.writeText(report.mint); setCopied(true); window.setTimeout(() => setCopied(false), 1500); }
     catch { setCopied(false); }
   };
-  const downloadPdf = () => { const previousTitle = document.title; document.title = `TokenGuard-token-report-${report.symbol || report.mint.slice(0, 8)}`; window.print(); document.title = previousTitle; };
+  const downloadPdf = () => { const previousTitle = document.title; document.title = `Emor-token-report-${report.symbol || report.mint.slice(0, 8)}`; window.print(); document.title = previousTitle; };
   const metrics = [
     ['Price', valueOrUnknown(report.market.priceUsd, (n) => formatPrice(n, currency))],
     ['Market cap', valueOrUnknown(report.market.marketCapUsd, (n) => formatCompactCurrency(n, currency))],
@@ -96,7 +96,7 @@ export function InvestigationReportPage({ report, currency, timestampMode, onBac
       <section style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <h2 className="section-title">Sources and freshness</h2>
         {report.sources.map((source) => <div className="card-compact" key={source.name}><strong>{source.name}</strong><p className="muted-copy" style={{ fontSize: 12 }}>{source.role} · {source.freshness}</p></div>)}
-        <p className="muted-copy" style={{ fontSize: 11 }}>TokenGuard reports observable data, not a safety guarantee. Liquidity is not proof of locked liquidity. Data may change after this snapshot.</p>
+        <p className="muted-copy" style={{ fontSize: 11 }}>Emor reports observable data, not a safety guarantee. Liquidity is not proof of locked liquidity. Data may change after this snapshot.</p>
       </section>
     </div>
   );
