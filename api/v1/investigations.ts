@@ -76,6 +76,7 @@ export default async function handler(request: ApiRequest, response: ApiResponse
       token: {
         name: market?.name ?? null,
         symbol: market?.symbol ?? null,
+        imageUrl: market?.imageUrl ?? null,
         decimals: solana.decimals,
         supplyBaseUnits: solana.supply,
         tokenProgram: solana.ownerProgram,
