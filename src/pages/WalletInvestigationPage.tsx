@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Copy } from 'lucide-react';
+import { Check, Copy, Download } from 'lucide-react';
 import type { WalletInvestigation } from '../services/walletInvestigationClient';
 
 const money = (value: number | null) => value === null ? 'Unavailable' : new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: value < 1 ? 6 : 2 }).format(value);
@@ -10,12 +10,13 @@ export function WalletInvestigationPage({ report, onBack }: { report: WalletInve
   const copy = async (value: string, key: string) => {
     try { await navigator.clipboard.writeText(value); setCopied(key); window.setTimeout(() => setCopied(null), 1500); } catch { setCopied(null); }
   };
+  const downloadPdf = () => { const previousTitle = document.title; document.title = `TokenGuard-wallet-report-${report.wallet.slice(0, 8)}`; window.print(); document.title = previousTitle; };
   const assessmentTone = report.assessment.level === 'elevated' ? 'var(--danger)' : report.assessment.headline.includes('issuer controls present') ? 'var(--warning)' : report.assessment.level === 'lower_observed_risk' ? 'var(--success)' : 'var(--warning)';
   const assetsByMint = new Map(report.tokenEvidence.map((asset) => [asset.mint, asset]));
   const assetMints = [...new Set(report.accounts.map((account) => account.mint).filter((mint): mint is string => Boolean(mint)))];
 
   return <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-    <button className="btn-ghost-link" onClick={onBack}>← Back to overview</button>
+    <div className="no-print" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}><button className="btn-ghost-link" onClick={onBack}>← Back to overview</button><button className="btn-secondary" onClick={downloadPdf}><Download size={15} /> Download PDF</button></div>
 
     <section className="card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
       <span className="overline">WALLET INVESTIGATION · READ ONLY</span>
