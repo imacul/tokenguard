@@ -34,9 +34,8 @@ export default async function handler(request: ApiRequest, response: ApiResponse
   const environment = readServerEnvironment();
   const observedAt = new Date().toISOString();
   try {
-    // Query both token programs. The mint filter is valid for either program and
-    // avoids silently omitting Token-2022 accounts from filtered wallet reviews.
-    const programsToQuery = TOKEN_PROGRAMS;
+    // A mint filter returns matching token accounts across token programs in one query.
+    // Without a mint filter, query each program separately.
     const results = await Promise.all(programsToQuery.map(async (program) => {
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 10000);
