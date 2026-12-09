@@ -9,7 +9,7 @@ Emor is designed to communicate **confidence, not certainty**. It reports what w
 
 ## Live product
 
-- **Web app:** https://tokenguard-psi.vercel.app
+- **Web app:** https://emor-solana.vercel.app
 - **GitHub:** https://github.com/imacul/tokenguard
 
 ## What you can do
