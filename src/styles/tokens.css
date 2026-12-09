@@ -457,6 +457,19 @@ select {
   color: var(--muted);
 }
 
+/* Wallet investigation fields should use the full card width. */
+.wallet-input-box {
+  width: 100%;
+  min-width: 0;
+  flex: 0 0 56px;
+}
+
+.wallet-input-box input {
+  flex: 1;
+  min-width: 0;
+  width: 0;
+}
+
 .select-pill {
   height: 40px;
   padding: 0 14px;
