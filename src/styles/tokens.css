@@ -443,10 +443,6 @@ select {
   transition: border-color 0.15s ease;
 }
 
-.input-box:focus-within {
-  border-color: var(--primary);
-}
-
 .input-box input {
   width: 100%;
   background: transparent;
@@ -910,6 +906,11 @@ input:focus-visible,
 select:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 3px;
+}
+
+/* Search and investigation fields should not show a focus box when clicked. */
+.input-box input:focus-visible {
+  outline: none;
 }
 
 button:disabled {
