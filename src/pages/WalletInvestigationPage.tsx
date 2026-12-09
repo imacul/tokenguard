@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Check, Copy, Download } from 'lucide-react';
+import posthog from 'posthog-js';
 import type { WalletInvestigation } from '../services/walletInvestigationClient';
 
 const money = (value: number | null) => value === null ? 'Unavailable' : new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: value < 1 ? 6 : 2 }).format(value);
@@ -8,9 +9,9 @@ const shortAddress = (value: string) => value.length > 18 ? value.slice(0, 8) + 
 export function WalletInvestigationPage({ report, onBack }: { report: WalletInvestigation; onBack: () => void }) {
   const [copied, setCopied] = useState<string | null>(null);
   const copy = async (value: string, key: string) => {
-    try { await navigator.clipboard.writeText(value); setCopied(key); window.setTimeout(() => setCopied(null), 1500); } catch { setCopied(null); }
+    try { await navigator.clipboard.writeText(value); posthog.capture('report_value_copied', { report_type: 'wallet', copied_value: 'token_account' }); setCopied(key); window.setTimeout(() => setCopied(null), 1500); } catch { setCopied(null); }
   };
-  const downloadPdf = () => { const previousTitle = document.title; document.title = `Emor-wallet-report-${report.wallet.slice(0, 8)}`; window.print(); document.title = previousTitle; };
+  const downloadPdf = () => { posthog.capture('report_exported', { report_type: 'wallet', format: 'pdf' }); const previousTitle = document.title; document.title = `Emor-wallet-report-${report.wallet.slice(0, 8)}`; window.print(); document.title = previousTitle; };
   const assessmentTone = report.assessment.level === 'elevated' ? 'var(--danger)' : report.assessment.headline.includes('issuer controls present') ? 'var(--warning)' : report.assessment.level === 'lower_observed_risk' ? 'var(--success)' : 'var(--warning)';
   const assetsByMint = new Map(report.tokenEvidence.map((asset) => [asset.mint, asset]));
   const assetMints = [...new Set(report.accounts.map((account) => account.mint).filter((mint): mint is string => Boolean(mint)))];

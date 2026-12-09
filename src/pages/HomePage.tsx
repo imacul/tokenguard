@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { ArrowRight, BookOpen, Search, Shield } from 'lucide-react';
+import posthog from 'posthog-js';
 import type { HistoryEntry, TimestampMode } from '../types/tokenguard';
 import { formatTimestamp } from '../utils/formatters';
 import { StatusBadge } from '../components/ui/StatusBadge';
@@ -36,6 +37,10 @@ export function HomePage({ history, timestampMode, onInvestigate, onInvestigateW
     const timer = window.setTimeout(() => {
       void searchSolanaTokens(query).then((result) => {
         if (cancelled) return;
+        posthog.capture('token_search_performed', {
+          result_count: result.ok ? result.tokens.length : 0,
+          succeeded: result.ok,
+        });
         if (result.ok) {
           setTokenResults(result.tokens);
           setTokenSearchMessage(result.tokens.length ? '' : 'No matching Solana tokens were returned. Try another name, symbol or mint address.');
@@ -78,7 +83,7 @@ export function HomePage({ history, timestampMode, onInvestigate, onInvestigateW
         {tokenSearchLoading && <p className="muted-copy" style={{ fontSize: 12 }}>Searching CoinGecko's Solana token index…</p>}
         {tokenSearchMessage && <p role="status" className="muted-copy" style={{ fontSize: 12 }}>{tokenSearchMessage}</p>}
         {tokenResults.length > 0 && <div style={{ display: 'flex', flexDirection: 'column', border: '1px solid var(--border)', borderRadius: 10, overflow: 'hidden' }}>
-          {tokenResults.map((token) => <button key={token.mint} type="button" onClick={() => onInvestigate(token.mint)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '13px 14px', width: '100%', textAlign: 'left', color: 'var(--text)', background: 'var(--surface-inset)', border: 0, borderBottom: '1px solid var(--border)', cursor: 'pointer' }}>
+          {tokenResults.map((token) => <button key={token.mint} type="button" onClick={() => { posthog.capture('token_search_result_selected', { symbol: token.symbol }); onInvestigate(token.mint); }} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '13px 14px', width: '100%', textAlign: 'left', color: 'var(--text)', background: 'var(--surface-inset)', border: 0, borderBottom: '1px solid var(--border)', cursor: 'pointer' }}>
             <TokenAvatar symbol={token.symbol} imageUrl={token.imageUrl} size={38} />
             <span style={{ minWidth: 0, flex: 1, display: 'flex', flexDirection: 'column', gap: 3 }}>
               <span style={{ fontWeight: 600 }}>{token.name} <span style={{ color: 'var(--muted)', fontWeight: 400 }}>({token.symbol})</span></span>

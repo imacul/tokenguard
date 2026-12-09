@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
+import posthog from 'posthog-js';
 import { Sidebar } from './components/layout/Sidebar';
 import { TopBar } from './components/layout/TopBar';
 import { MobileBottomNav, MobileTopBar } from './components/layout/MobileChrome';
@@ -128,6 +129,19 @@ export default function App() {
 
   const showResult = (result: InvestigationResult) => {
     if (result.ok) {
+      posthog.capture('token_investigation_completed', {
+        symbol: result.report.symbol,
+        classification: result.report.classification,
+        is_partial: Boolean(result.report.isPartial),
+        evaluated_checks: result.report.evaluatedChecks,
+        high_risk_count: result.report.counts.highRisk,
+        warning_count: result.report.counts.warning,
+        unknown_count: result.report.counts.unknown,
+      });
+      posthog.logger.info('token investigation completed', {
+        classification: result.report.classification,
+        is_partial: Boolean(result.report.isPartial),
+      });
       setReport(result.report);
       setError(null);
       setScreen('report');
@@ -152,6 +166,8 @@ export default function App() {
       return;
     }
 
+    posthog.capture('token_investigation_failed', { error_kind: result.error });
+    posthog.logger.warn('token investigation failed', { error_kind: result.error });
     setError({
       kind: result.error,
       mint: result.mint,
@@ -174,11 +190,20 @@ export default function App() {
     setError(null);
     setActiveTab('home');
     setScreen('workspace');
+    posthog.capture('wallet_investigation_started', { has_mint_filter: Boolean(mint?.trim()) });
     try {
       const result = await investigateWallet(wallet, mint);
+      posthog.capture('wallet_investigation_completed', {
+        account_count: result.accountCount,
+        finding_count: result.findings.length,
+        assessment_level: result.assessment.level,
+        has_mint_filter: Boolean(result.filterMint),
+      });
       setWalletReport(result);
       setScreen('wallet-report');
     } catch (error) {
+      posthog.capture('wallet_investigation_failed');
+      posthog.logger.error('wallet investigation failed');
       window.alert(error instanceof Error ? error.message : 'Wallet investigation failed.');
       setScreen('workspace');
     }
@@ -186,6 +211,7 @@ export default function App() {
 
   const handleInvestigate = (input: string) => {
     const trimmed = input.trim();
+    posthog.capture('token_investigation_started');
     setTargetMint(trimmed);
     setReport(null);
     setError(null);
@@ -198,7 +224,15 @@ export default function App() {
     }, 850);
   };
 
+  const openArticle = (slug: string | null) => {
+    if (slug) posthog.capture('learn_article_opened', { slug });
+    setSelectedArticle(slug);
+  };
+
   const updateSettings = (patch: Partial<AppSettings>) => {
+    Object.entries(patch).forEach(([setting, value]) => {
+      posthog.capture('setting_changed', { setting, value });
+    });
     setSettings((current) => ({ ...current, ...patch }));
   };
 
@@ -265,7 +299,7 @@ export default function App() {
         return (
           <LearnPage
             selectedSlug={selectedArticle}
-            onSelectArticle={setSelectedArticle}
+            onSelectArticle={openArticle}
           />
         );
       case 'settings':
@@ -274,7 +308,10 @@ export default function App() {
             settings={settings}
             historyCount={history.length}
             onUpdateSettings={updateSettings}
-            onClearHistory={() => setHistory([])}
+            onClearHistory={() => {
+              posthog.capture('history_cleared', { cleared_count: history.length });
+              setHistory([]);
+            }}
               onOpenModal={setModal}
           />
         );
@@ -289,7 +326,7 @@ export default function App() {
             onOpenHistory={() => navigate('history')}
             onOpenLearn={(slug) => {
               setActiveTab('learn');
-              setSelectedArticle(slug ?? null);
+              openArticle(slug ?? null);
             }}
           />
         );
