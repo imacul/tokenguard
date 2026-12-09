@@ -97,10 +97,10 @@ export function HomePage({ history, timestampMode, onInvestigate, onInvestigateW
           </div>
         </form>
       </section>
-      <form onSubmit={(event) => { event.preventDefault(); onInvestigateWallet(walletAddress, walletMint); }} className="card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <form onSubmit={(event) => { event.preventDefault(); onInvestigateWallet(walletAddress, walletMint); }} className="card wallet-investigation-form" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <div><h2 style={{ margin: 0, fontSize: 16 }}>Investigate a wallet</h2><p className="muted-copy" style={{ margin: '6px 0 0', fontSize: 12 }}>Review token accounts, balances, frozen states, delegates and close authorities using a public address. No wallet connection or signing.</p></div>
-        <div className="input-box"><Search size={18} color="#8491A8" /><input value={walletAddress} onChange={(event) => setWalletAddress(event.target.value)} placeholder="Paste a Solana public wallet address" aria-label="Solana public wallet address" /></div>
-        <div className="input-box"><Search size={18} color="#8491A8" /><input value={walletMint} onChange={(event) => setWalletMint(event.target.value)} placeholder="Optional: filter to a token mint (e.g. USDC)" aria-label="Optional token mint filter" /></div>
+        <div className="input-box wallet-input-box"><Search size={18} color="#8491A8" /><input value={walletAddress} onChange={(event) => setWalletAddress(event.target.value)} placeholder="Paste a Solana public wallet address" aria-label="Solana public wallet address" /></div>
+        <div className="input-box wallet-input-box"><Search size={18} color="#8491A8" /><input value={walletMint} onChange={(event) => setWalletMint(event.target.value)} placeholder="Optional: filter to a token mint (e.g. USDC)" aria-label="Optional token mint filter" /></div>
         <button type="submit" className="btn-primary" style={{ alignSelf: 'flex-start' }}>Investigate wallet <ArrowRight size={16} /></button>
         <p className="muted-copy" style={{ margin: 0, fontSize: 12 }}>Only enter a public address. Never enter a seed phrase or private key. Wallet activity history and issuer-level checks are not included in this first version.</p>
       </form>
