@@ -1,4 +1,4 @@
-import posthog from 'posthog-js';
+import { capture } from '../services/analytics';
 import { useEffect, useState, type FormEvent } from 'react';
 import { ArrowRight, BookOpen, Search, Shield } from 'lucide-react';
 import type { HistoryEntry, TimestampMode } from '../types/tokenguard';
@@ -36,7 +36,7 @@ export function HomePage({ history, timestampMode, onInvestigate, onInvestigateW
     setTokenSearchMessage('');
     const timer = window.setTimeout(() => {
       void searchSolanaTokens(query).then((result) => {
-        if (!cancelled && import.meta.env.VITE_POSTHOG_PROJECT_TOKEN) posthog.capture('emor_token_search_result', { outcome: result.ok ? 'success' : 'failure' });
+        if (!cancelled && import.meta.env.VITE_POSTHOG_PROJECT_TOKEN) capture('emor_token_search_result', { outcome: result.ok ? 'success' : 'failure' });
         if (cancelled) return;
         if (result.ok) {
           setTokenResults(result.tokens);
