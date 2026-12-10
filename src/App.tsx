@@ -47,7 +47,7 @@ const MODAL_CONTENT: Record<ModalTopic, { title: string; body: string[] }> = {
     title: 'Privacy',
     body: [
       'This frontend preview does not connect a wallet or request transaction signatures.',
-      'Optional usage analytics are disabled by default. If enabled in Settings, Emor sends limited usage events to PostHog including screen visits, limited campaign labels and referral domains, without wallet addresses, search terms or report contents.',
+      'Optional usage analytics are disabled by default. If you choose to allow them on your first visit or in Settings, Emor sends limited usage events to PostHog including screen visits, limited campaign labels and referral domains, without wallet addresses, search terms or report contents.',
       'When enabled, investigation history is stored locally in this browser. No backend account or remote history service is connected in this phase.',
     ],
   },
@@ -85,6 +85,7 @@ export default function App() {
     const stored = readStoredValue<AppSettings>('tokenguard:settings', DEFAULT_SETTINGS);
     return { ...stored, timestampMode: stored.timestampMode === 'UTC' ? 'Local' : stored.timestampMode };
   });
+  const [analyticsChoiceMade, setAnalyticsChoiceMade] = useState(() => readStoredValue<boolean>('emor:analytics-choice-made', false));
   const [history, setHistory] = useState<HistoryEntry[]>(() =>
     readStoredValue<HistoryEntry[]>('tokenguard:history', []).filter((item) => !item.isIllustrative),
   );
@@ -223,7 +224,11 @@ export default function App() {
   };
 
   const updateSettings = (patch: Partial<AppSettings>) => {
-    if (typeof patch.shareAnalytics === 'boolean') setAnalyticsConsent(patch.shareAnalytics);
+    if (typeof patch.shareAnalytics === 'boolean') {
+      setAnalyticsConsent(patch.shareAnalytics);
+      setAnalyticsChoiceMade(true);
+      try { window.localStorage.setItem('emor:analytics-choice-made', 'true'); } catch { /* Preference remains available for this session. */ }
+    }
     setSettings((current) => ({ ...current, ...patch }));
   };
 
@@ -338,6 +343,19 @@ export default function App() {
       </main>
 
       <MobileBottomNav activeTab={activeTab} onNavigate={navigate} />
+
+      {!analyticsChoiceMade && !settings.shareAnalytics && import.meta.env.VITE_POSTHOG_PROJECT_TOKEN && (
+        <aside aria-labelledby="analytics-consent-title" style={{ position: 'fixed', bottom: 'max(84px, env(safe-area-inset-bottom))', right: 16, left: 'auto', width: 'min(420px, calc(100% - 32px))', zIndex: 40, padding: 20, background: 'var(--surface, #171b26)', color: 'var(--text)', border: '1px solid var(--border)', borderRadius: 14, boxShadow: '0 8px 32px rgba(0,0,0,.24)' }}>
+          <h2 id="analytics-consent-title" style={{ fontSize: 16, margin: '0 0 8px' }}>Help improve Emor</h2>
+          <p className="muted-copy" style={{ fontSize: 13, margin: '0 0 16px', lineHeight: 1.5 }}>
+            Allow optional usage analytics to help us understand which features are useful. We measure screen visits, investigation outcomes and referral sources using a random visitor ID. No wallet addresses, search inputs or session recordings are collected. You can change your choice in Settings at any time.
+          </p>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            <button type="button" className="btn-secondary" style={{ flex: '1 1 140px', minHeight: 44 }} onClick={() => updateSettings({ shareAnalytics: false })}>No thanks</button>
+            <button type="button" className="btn-secondary" style={{ flex: '1 1 140px', minHeight: 44 }} onClick={() => updateSettings({ shareAnalytics: true })}>Allow analytics</button>
+          </div>
+        </aside>
+      )}
 
       {modal && (
         <div
