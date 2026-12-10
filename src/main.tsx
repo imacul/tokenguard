@@ -19,10 +19,11 @@ if (posthogToken) {
     opt_out_capturing_by_default: true,
     person_profiles: 'never',
     persistence: 'memory',
+    request_batching: false,
     before_send: (event) => {
       if (!event || !event.event.startsWith('emor_')) return null;
       const allowed = ['screen', 'outcome', 'report_type', 'format'];
-      const properties = Object.fromEntries(Object.entries(event.properties ?? {}).filter(([key]) => allowed.includes(key) || key === 'distinct_id' || key === '$session_id'));
+      const properties = Object.fromEntries(Object.entries(event.properties ?? {}).filter(([key]) => allowed.includes(key) || ['token', 'distinct_id', '$session_id', '$process_person_profile', '$lib', '$lib_version'].includes(key)));
       return { ...event, properties };
     },
   });
