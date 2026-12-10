@@ -1,4 +1,4 @@
-import posthog from 'posthog-js';
+import { capture } from '../services/analytics';
 import { useState } from 'react';
 import { Check, Copy, Download } from 'lucide-react';
 import type { WalletInvestigation } from '../services/walletInvestigationClient';
@@ -11,7 +11,7 @@ export function WalletInvestigationPage({ report, onBack }: { report: WalletInve
   const copy = async (value: string, key: string) => {
     try { await navigator.clipboard.writeText(value); setCopied(key); window.setTimeout(() => setCopied(null), 1500); } catch { setCopied(null); }
   };
-  const downloadPdf = () => { if (import.meta.env.VITE_POSTHOG_PROJECT_TOKEN) posthog.capture('emor_report_export_requested', { report_type: 'wallet', format: 'pdf' }); const previousTitle = document.title; document.title = `Emor-wallet-report-${report.wallet.slice(0, 8)}`; window.print(); document.title = previousTitle; };
+  const downloadPdf = () => { if (import.meta.env.VITE_POSTHOG_PROJECT_TOKEN) capture('emor_report_export_requested', { report_type: 'wallet', format: 'pdf' }); const previousTitle = document.title; document.title = `Emor-wallet-report-${report.wallet.slice(0, 8)}`; window.print(); document.title = previousTitle; };
   const assessmentTone = report.assessment.level === 'elevated' ? 'var(--danger)' : report.assessment.headline.includes('issuer controls present') ? 'var(--warning)' : report.assessment.level === 'lower_observed_risk' ? 'var(--success)' : 'var(--warning)';
   const assetsByMint = new Map(report.tokenEvidence.map((asset) => [asset.mint, asset]));
   const assetMints = [...new Set(report.accounts.map((account) => account.mint).filter((mint): mint is string => Boolean(mint)))];
