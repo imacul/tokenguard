@@ -11,11 +11,21 @@ if (posthogToken) {
   posthog.init(posthogToken, {
     api_host: posthogHost || undefined,
     defaults: '2025-05-24',
+    autocapture: false,
+    capture_pageview: false,
+    capture_pageleave: false,
+    disable_session_recording: true,
+    disable_surveys: true,
+    opt_out_capturing_by_default: true,
+    person_profiles: 'never',
+    persistence: 'memory',
+    before_send: (event) => {
+      if (!event || !event.event.startsWith('emor_')) return null;
+      const allowed = ['screen', 'outcome', 'report_type', 'format'];
+      const properties = Object.fromEntries(Object.entries(event.properties ?? {}).filter(([key]) => allowed.includes(key) || key === 'distinct_id' || key === '$session_id'));
+      return { ...event, properties };
+    },
   });
-} else if (import.meta.env.DEV) {
-  throw new Error(
-    'VITE_POSTHOG_PROJECT_TOKEN variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once VITE_POSTHOG_PROJECT_TOKEN is configured',
-  );
 }
 
 const rootElement = document.getElementById('root');
