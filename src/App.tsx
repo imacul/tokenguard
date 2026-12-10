@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import posthog from 'posthog-js';
 import { X } from 'lucide-react';
 import { Sidebar } from './components/layout/Sidebar';
 import { TopBar } from './components/layout/TopBar';
@@ -46,6 +47,7 @@ const MODAL_CONTENT: Record<ModalTopic, { title: string; body: string[] }> = {
     title: 'Privacy',
     body: [
       'This frontend preview does not connect a wallet or request transaction signatures.',
+      'Optional usage analytics are disabled by default. If enabled in Settings, Emor sends limited usage events to PostHog without wallet addresses, search terms or report contents.',
       'When enabled, investigation history is stored locally in this browser. No backend account or remote history service is connected in this phase.',
     ],
   },
@@ -99,6 +101,18 @@ export default function App() {
   const timerRef = useRef<number | null>(null);
 
   useEffect(() => {
+    if (!import.meta.env.VITE_POSTHOG_PROJECT_TOKEN) return;
+    if (settings.shareAnalytics) posthog.opt_in_capturing({ captureEventName: false });
+    else posthog.opt_out_capturing();
+  }, [settings.shareAnalytics]);
+
+  useEffect(() => {
+    if (settings.shareAnalytics && import.meta.env.VITE_POSTHOG_PROJECT_TOKEN) {
+      posthog.capture('emor_screen_view', { screen: screen === 'workspace' ? activeTab : screen });
+    }
+  }, [screen, activeTab, settings.shareAnalytics]);
+
+  useEffect(() => {
     document.documentElement.dataset.theme = settings.theme;
     try {
       window.localStorage.setItem('tokenguard:settings', JSON.stringify(settings));
@@ -127,6 +141,7 @@ export default function App() {
   };
 
   const showResult = (result: InvestigationResult) => {
+    if (settings.shareAnalytics && import.meta.env.VITE_POSTHOG_PROJECT_TOKEN) posthog.capture('emor_token_investigation_result', { outcome: result.ok ? 'success' : 'failure' });
     if (result.ok) {
       setReport(result.report);
       setError(null);
@@ -169,6 +184,7 @@ export default function App() {
   };
 
   const handleInvestigateWallet = async (wallet: string, mint?: string) => {
+    if (settings.shareAnalytics && import.meta.env.VITE_POSTHOG_PROJECT_TOKEN) posthog.capture('emor_wallet_investigation_started');
     setReport(null);
     setWalletReport(null);
     setError(null);
@@ -176,15 +192,18 @@ export default function App() {
     setScreen('workspace');
     try {
       const result = await investigateWallet(wallet, mint);
+      if (settings.shareAnalytics && import.meta.env.VITE_POSTHOG_PROJECT_TOKEN) posthog.capture('emor_wallet_investigation_result', { outcome: 'success' });
       setWalletReport(result);
       setScreen('wallet-report');
     } catch (error) {
+      if (settings.shareAnalytics && import.meta.env.VITE_POSTHOG_PROJECT_TOKEN) posthog.capture('emor_wallet_investigation_result', { outcome: 'failure' });
       window.alert(error instanceof Error ? error.message : 'Wallet investigation failed.');
       setScreen('workspace');
     }
   };
 
   const handleInvestigate = (input: string) => {
+    if (settings.shareAnalytics && import.meta.env.VITE_POSTHOG_PROJECT_TOKEN) posthog.capture('emor_token_investigation_started');
     const trimmed = input.trim();
     setTargetMint(trimmed);
     setReport(null);
