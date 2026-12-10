@@ -24,7 +24,7 @@ if (posthogToken) {
       if (!event || !event.event.startsWith('emor_')) return null;
       const allowed = ['screen', 'outcome', 'report_type', 'format'];
       const properties = Object.fromEntries(Object.entries(event.properties ?? {}).filter(([key]) => allowed.includes(key) || ['token', 'distinct_id', '$session_id', '$process_person_profile', '$lib', '$lib_version'].includes(key)));
-      return { ...event, properties };
+      return { ...event, properties: { ...properties, token: posthogToken } };
     },
   });
 }
