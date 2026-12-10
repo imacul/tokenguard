@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import posthog from 'posthog-js';
+import { capture, setAnalyticsConsent } from './services/analytics';
 import { X } from 'lucide-react';
 import { Sidebar } from './components/layout/Sidebar';
 import { TopBar } from './components/layout/TopBar';
@@ -102,9 +102,7 @@ export default function App() {
   const lastAnalyticsScreen = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!import.meta.env.VITE_POSTHOG_PROJECT_TOKEN) return;
-    if (settings.shareAnalytics) posthog.opt_in_capturing({ captureEventName: false });
-    else posthog.opt_out_capturing();
+    setAnalyticsConsent(settings.shareAnalytics);
   }, [settings.shareAnalytics]);
 
   useEffect(() => {
@@ -115,8 +113,8 @@ export default function App() {
     const analyticsScreen = screen === 'workspace' ? activeTab : screen;
     if (lastAnalyticsScreen.current === analyticsScreen) return;
     lastAnalyticsScreen.current = analyticsScreen;
-    posthog.capture('$pageview', { screen: analyticsScreen });
-    posthog.capture('emor_screen_view', { screen: analyticsScreen });
+    capture('$pageview', { screen: analyticsScreen });
+    capture('emor_screen_view', { screen: analyticsScreen });
   }, [screen, activeTab, settings.shareAnalytics]);
 
   useEffect(() => {
@@ -148,7 +146,7 @@ export default function App() {
   };
 
   const showResult = (result: InvestigationResult) => {
-    if (settings.shareAnalytics && import.meta.env.VITE_POSTHOG_PROJECT_TOKEN) posthog.capture('emor_token_investigation_result', { outcome: result.ok ? 'success' : 'failure' });
+    if (settings.shareAnalytics && import.meta.env.VITE_POSTHOG_PROJECT_TOKEN) capture('emor_token_investigation_result', { outcome: result.ok ? 'success' : 'failure' });
     if (result.ok) {
       setReport(result.report);
       setError(null);
@@ -191,7 +189,7 @@ export default function App() {
   };
 
   const handleInvestigateWallet = async (wallet: string, mint?: string) => {
-    if (settings.shareAnalytics && import.meta.env.VITE_POSTHOG_PROJECT_TOKEN) posthog.capture('emor_wallet_investigation_started');
+    if (settings.shareAnalytics && import.meta.env.VITE_POSTHOG_PROJECT_TOKEN) capture('emor_wallet_investigation_started');
     setReport(null);
     setWalletReport(null);
     setError(null);
@@ -199,18 +197,18 @@ export default function App() {
     setScreen('workspace');
     try {
       const result = await investigateWallet(wallet, mint);
-      if (settings.shareAnalytics && import.meta.env.VITE_POSTHOG_PROJECT_TOKEN) posthog.capture('emor_wallet_investigation_result', { outcome: 'success' });
+      if (settings.shareAnalytics && import.meta.env.VITE_POSTHOG_PROJECT_TOKEN) capture('emor_wallet_investigation_result', { outcome: 'success' });
       setWalletReport(result);
       setScreen('wallet-report');
     } catch (error) {
-      if (settings.shareAnalytics && import.meta.env.VITE_POSTHOG_PROJECT_TOKEN) posthog.capture('emor_wallet_investigation_result', { outcome: 'failure' });
+      if (settings.shareAnalytics && import.meta.env.VITE_POSTHOG_PROJECT_TOKEN) capture('emor_wallet_investigation_result', { outcome: 'failure' });
       window.alert(error instanceof Error ? error.message : 'Wallet investigation failed.');
       setScreen('workspace');
     }
   };
 
   const handleInvestigate = (input: string) => {
-    if (settings.shareAnalytics && import.meta.env.VITE_POSTHOG_PROJECT_TOKEN) posthog.capture('emor_token_investigation_started');
+    if (settings.shareAnalytics && import.meta.env.VITE_POSTHOG_PROJECT_TOKEN) capture('emor_token_investigation_started');
     const trimmed = input.trim();
     setTargetMint(trimmed);
     setReport(null);
@@ -225,6 +223,7 @@ export default function App() {
   };
 
   const updateSettings = (patch: Partial<AppSettings>) => {
+    if (typeof patch.shareAnalytics === 'boolean') setAnalyticsConsent(patch.shareAnalytics);
     setSettings((current) => ({ ...current, ...patch }));
   };
 
