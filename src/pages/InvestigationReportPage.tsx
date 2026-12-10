@@ -1,3 +1,4 @@
+import posthog from 'posthog-js';
 import { useState } from 'react';
 import { Check, Copy, Download, ExternalLink, RefreshCw } from 'lucide-react';
 import type { DisplayCurrency, TimestampMode, TokenReport } from '../types/tokenguard';
@@ -21,7 +22,7 @@ export function InvestigationReportPage({ report, currency, timestampMode, onBac
     try { await navigator.clipboard.writeText(report.mint); setCopied(true); window.setTimeout(() => setCopied(false), 1500); }
     catch { setCopied(false); }
   };
-  const downloadPdf = () => { const previousTitle = document.title; document.title = `Emor-token-report-${report.symbol || report.mint.slice(0, 8)}`; window.print(); document.title = previousTitle; };
+  const downloadPdf = () => { if (import.meta.env.VITE_POSTHOG_PROJECT_TOKEN) posthog.capture('emor_report_export_requested', { report_type: 'token', format: 'pdf' }); const previousTitle = document.title; document.title = `Emor-token-report-${report.symbol || report.mint.slice(0, 8)}`; window.print(); document.title = previousTitle; };
   const metrics = [
     ['Price', valueOrUnknown(report.market.priceUsd, (n) => formatPrice(n, currency))],
     ['Market cap', valueOrUnknown(report.market.marketCapUsd, (n) => formatCompactCurrency(n, currency))],
@@ -35,7 +36,7 @@ export function InvestigationReportPage({ report, currency, timestampMode, onBac
         <button className="btn-ghost-link" onClick={onBackHome}>← Back to overview</button>
         <div className="no-print" style={{ display: 'flex', gap: 14, fontSize: 12, flexWrap: 'wrap' }}>
           <a href={`https://solscan.io/token/${report.mint}`} target="_blank" rel="noreferrer"><ExternalLink size={13} /> View on Solscan</a>
-          <button className="btn-ghost-link" onClick={() => downloadReportJson(report)}><Download size={13} /> Export JSON</button>
+          <button className="btn-ghost-link" onClick={() => { if (import.meta.env.VITE_POSTHOG_PROJECT_TOKEN) posthog.capture('emor_report_export_requested', { report_type: 'token', format: 'json' }); downloadReportJson(report); }}><Download size={13} /> Export JSON</button>
           <button className="btn-ghost-link" onClick={downloadPdf}><Download size={13} /> Download PDF</button>
           <button className="btn-ghost-link" onClick={() => onReinvestigate(report.mint)}><RefreshCw size={13} /> Refresh</button>
         </div>
