@@ -47,7 +47,7 @@ const MODAL_CONTENT: Record<ModalTopic, { title: string; body: string[] }> = {
     title: 'Privacy',
     body: [
       'This frontend preview does not connect a wallet or request transaction signatures.',
-      'Optional usage analytics are disabled by default. If enabled in Settings, Emor sends limited usage events to PostHog without wallet addresses, search terms or report contents.',
+      'Optional usage analytics are disabled by default. If enabled in Settings, Emor sends limited usage events to PostHog including screen visits, limited campaign labels and referral domains, without wallet addresses, search terms or report contents.',
       'When enabled, investigation history is stored locally in this browser. No backend account or remote history service is connected in this phase.',
     ],
   },
@@ -99,6 +99,7 @@ export default function App() {
   const [selectedArticle, setSelectedArticle] = useState<string | null>(null);
   const [modal, setModal] = useState<ModalTopic | null>(null);
   const timerRef = useRef<number | null>(null);
+  const lastAnalyticsScreen = useRef<string | null>(null);
 
   useEffect(() => {
     if (!import.meta.env.VITE_POSTHOG_PROJECT_TOKEN) return;
@@ -107,9 +108,15 @@ export default function App() {
   }, [settings.shareAnalytics]);
 
   useEffect(() => {
-    if (settings.shareAnalytics && import.meta.env.VITE_POSTHOG_PROJECT_TOKEN) {
-      posthog.capture('emor_screen_view', { screen: screen === 'workspace' ? activeTab : screen });
+    if (!settings.shareAnalytics || !import.meta.env.VITE_POSTHOG_PROJECT_TOKEN) {
+      lastAnalyticsScreen.current = null;
+      return;
     }
+    const analyticsScreen = screen === 'workspace' ? activeTab : screen;
+    if (lastAnalyticsScreen.current === analyticsScreen) return;
+    lastAnalyticsScreen.current = analyticsScreen;
+    posthog.capture('$pageview', { screen: analyticsScreen });
+    posthog.capture('emor_screen_view', { screen: analyticsScreen });
   }, [screen, activeTab, settings.shareAnalytics]);
 
   useEffect(() => {
