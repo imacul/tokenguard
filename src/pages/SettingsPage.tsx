@@ -88,7 +88,7 @@ export function SettingsPage({
               <div>
                 <div style={{ fontSize: 13, fontWeight: 500 }}>Share usage analytics</div>
                 <div style={{ fontSize: 12, color: 'var(--muted)' }}>
-                  Anonymous diagnostics only — never wallet addresses
+                  Optional usage metrics: screen visits, investigation outcomes and referral sources. Uses a random visitor ID; never sends wallet addresses or search inputs.
                 </div>
               </div>
               <button

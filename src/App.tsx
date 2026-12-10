@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { capture, setAnalyticsConsent } from './services/analytics';
 import { X } from 'lucide-react';
 import { Sidebar } from './components/layout/Sidebar';
 import { TopBar } from './components/layout/TopBar';
@@ -46,6 +47,7 @@ const MODAL_CONTENT: Record<ModalTopic, { title: string; body: string[] }> = {
     title: 'Privacy',
     body: [
       'This frontend preview does not connect a wallet or request transaction signatures.',
+      'Optional usage analytics are disabled by default. If enabled in Settings, Emor sends limited usage events to PostHog including screen visits, limited campaign labels and referral domains, without wallet addresses, search terms or report contents.',
       'When enabled, investigation history is stored locally in this browser. No backend account or remote history service is connected in this phase.',
     ],
   },
@@ -97,6 +99,23 @@ export default function App() {
   const [selectedArticle, setSelectedArticle] = useState<string | null>(null);
   const [modal, setModal] = useState<ModalTopic | null>(null);
   const timerRef = useRef<number | null>(null);
+  const lastAnalyticsScreen = useRef<string | null>(null);
+
+  useEffect(() => {
+    setAnalyticsConsent(settings.shareAnalytics);
+  }, [settings.shareAnalytics]);
+
+  useEffect(() => {
+    if (!settings.shareAnalytics || !import.meta.env.VITE_POSTHOG_PROJECT_TOKEN) {
+      lastAnalyticsScreen.current = null;
+      return;
+    }
+    const analyticsScreen = screen === 'workspace' ? activeTab : screen;
+    if (lastAnalyticsScreen.current === analyticsScreen) return;
+    lastAnalyticsScreen.current = analyticsScreen;
+    capture('$pageview', { screen: analyticsScreen });
+    capture('emor_screen_view', { screen: analyticsScreen });
+  }, [screen, activeTab, settings.shareAnalytics]);
 
   useEffect(() => {
     document.documentElement.dataset.theme = settings.theme;
@@ -127,6 +146,7 @@ export default function App() {
   };
 
   const showResult = (result: InvestigationResult) => {
+    if (settings.shareAnalytics && import.meta.env.VITE_POSTHOG_PROJECT_TOKEN) capture('emor_token_investigation_result', { outcome: result.ok ? 'success' : 'failure' });
     if (result.ok) {
       setReport(result.report);
       setError(null);
@@ -169,6 +189,7 @@ export default function App() {
   };
 
   const handleInvestigateWallet = async (wallet: string, mint?: string) => {
+    if (settings.shareAnalytics && import.meta.env.VITE_POSTHOG_PROJECT_TOKEN) capture('emor_wallet_investigation_started');
     setReport(null);
     setWalletReport(null);
     setError(null);
@@ -176,15 +197,18 @@ export default function App() {
     setScreen('workspace');
     try {
       const result = await investigateWallet(wallet, mint);
+      if (settings.shareAnalytics && import.meta.env.VITE_POSTHOG_PROJECT_TOKEN) capture('emor_wallet_investigation_result', { outcome: 'success' });
       setWalletReport(result);
       setScreen('wallet-report');
     } catch (error) {
+      if (settings.shareAnalytics && import.meta.env.VITE_POSTHOG_PROJECT_TOKEN) capture('emor_wallet_investigation_result', { outcome: 'failure' });
       window.alert(error instanceof Error ? error.message : 'Wallet investigation failed.');
       setScreen('workspace');
     }
   };
 
   const handleInvestigate = (input: string) => {
+    if (settings.shareAnalytics && import.meta.env.VITE_POSTHOG_PROJECT_TOKEN) capture('emor_token_investigation_started');
     const trimmed = input.trim();
     setTargetMint(trimmed);
     setReport(null);
@@ -199,6 +223,7 @@ export default function App() {
   };
 
   const updateSettings = (patch: Partial<AppSettings>) => {
+    if (typeof patch.shareAnalytics === 'boolean') setAnalyticsConsent(patch.shareAnalytics);
     setSettings((current) => ({ ...current, ...patch }));
   };
 
