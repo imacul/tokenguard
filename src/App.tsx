@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { setReplayConsent } from './services/replay';
 import { capture, setAnalyticsConsent } from './services/analytics';
 import { X } from 'lucide-react';
 import { Sidebar } from './components/layout/Sidebar';
@@ -30,6 +31,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   theme: 'default',
   saveHistory: true,
   shareAnalytics: false,
+  shareReplay: false,
   currency: 'USD',
   timestampMode: 'Local',
   walletConnected: false,
@@ -47,7 +49,8 @@ const MODAL_CONTENT: Record<ModalTopic, { title: string; body: string[] }> = {
     title: 'Privacy',
     body: [
       'This frontend preview does not connect a wallet or request transaction signatures.',
-      'Optional usage analytics are disabled by default. If you choose to allow them on your first visit or in Settings, Emor sends limited usage events to PostHog including screen visits, limited campaign labels and referral domains, without wallet addresses, search terms or report contents.',
+      'Optional usage analytics are disabled by default. If you choose to allow them on your first visit or in Settings, Emor sends limited usage events to PostHog including screen visits, limited campaign labels, referral domains, request status codes, coarse timing and error categories, without wallet addresses, search terms or report contents.',
+      'Optional session replay is separately controlled in Settings, masks inputs and text, and excludes investigation reports and history.',
       'When enabled, investigation history is stored locally in this browser. No backend account or remote history service is connected in this phase.',
     ],
   },
@@ -100,6 +103,18 @@ export default function App() {
   const [selectedArticle, setSelectedArticle] = useState<string | null>(null);
   const [modal, setModal] = useState<ModalTopic | null>(null);
   const timerRef = useRef<number | null>(null);
+  useEffect(() => {
+    const onError = () => capture('emor_diagnostic', { operation: 'runtime', outcome: 'failure', failure: 'runtime_error' });
+    const onRejection = () => capture('emor_diagnostic', { operation: 'runtime', outcome: 'failure', failure: 'unhandled_rejection' });
+    window.addEventListener('error', onError);
+    window.addEventListener('unhandledrejection', onRejection);
+    return () => {
+      window.removeEventListener('error', onError);
+      window.removeEventListener('unhandledrejection', onRejection);
+    };
+  }, []);
+
+  useEffect(() => { setReplayConsent(settings.shareReplay === true); }, [settings.shareReplay]);
   const lastAnalyticsScreen = useRef<string | null>(null);
 
   useEffect(() => {
@@ -224,6 +239,7 @@ export default function App() {
   };
 
   const updateSettings = (patch: Partial<AppSettings>) => {
+    if (typeof patch.shareReplay === 'boolean') setReplayConsent(patch.shareReplay);
     if (typeof patch.shareAnalytics === 'boolean') {
       setAnalyticsConsent(patch.shareAnalytics);
       setAnalyticsChoiceMade(true);
@@ -337,7 +353,7 @@ export default function App() {
             crumb={screen === 'workspace' ? PAGE_LABELS[activeTab] : screen === 'wallet-report' ? 'Workspace / Wallet investigation' : 'Workspace / Token investigation'}
             rightLabel={screen === 'report' ? 'Live investigation' : 'Read-only workspace'}
           />
-          {renderWorkspace()}
+          <div className={screen !== 'workspace' || activeTab === 'history' ? 'ph-no-capture' : undefined}>{renderWorkspace()}</div>
           <Footer onOpenModal={setModal} />
         </div>
       </main>
@@ -348,7 +364,7 @@ export default function App() {
         <aside aria-labelledby="analytics-consent-title" style={{ position: 'fixed', bottom: 'max(84px, env(safe-area-inset-bottom))', right: 16, left: 'auto', width: 'min(420px, calc(100% - 32px))', zIndex: 40, padding: 20, background: 'var(--surface, #171b26)', color: 'var(--text)', border: '1px solid var(--border)', borderRadius: 14, boxShadow: '0 8px 32px rgba(0,0,0,.24)' }}>
           <h2 id="analytics-consent-title" style={{ fontSize: 16, margin: '0 0 8px' }}>Help improve Emor</h2>
           <p className="muted-copy" style={{ fontSize: 13, margin: '0 0 16px', lineHeight: 1.5 }}>
-            Allow optional usage analytics to help us understand which features are useful. We measure screen visits, investigation outcomes and referral sources using a random visitor ID. No wallet addresses, search inputs or session recordings are collected. You can change your choice in Settings at any time.
+            Allow optional usage analytics to help us understand which features are useful. We measure screen visits, investigation outcomes and referral sources using a random visitor ID. No wallet addresses or search inputs are included in usage events. Masked session replay is a separate optional setting. You can change your choice in Settings at any time.
           </p>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
             <button type="button" className="btn-secondary" style={{ flex: '1 1 140px', minHeight: 44 }} onClick={() => updateSettings({ shareAnalytics: false })}>No thanks</button>

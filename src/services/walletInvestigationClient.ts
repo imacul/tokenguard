@@ -1,3 +1,4 @@
+import { diagnostic } from './analytics';
 export interface WalletAccount {
   tokenAccount: string; mint: string | null; tokenProgram: string;
   balance: string | null; rawAmount: string | null; decimals: number | null;
@@ -23,11 +24,20 @@ export interface WalletInvestigation {
   sources: Array<{ name: string; observedAt: string }>;
 }
 export async function investigateWallet(wallet: string, mint?: string): Promise<WalletInvestigation> {
+  const started = performance.now();
+  let status: number | undefined;
+  try {
   const response = await fetch('/api/v1/wallet-investigations', {
     method: 'POST', headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ wallet: wallet.trim(), mint: mint?.trim() || undefined }),
   });
+  status = response.status;
   const payload = await response.json() as WalletInvestigation | { error?: { message?: string } };
   if (!response.ok) throw new Error('error' in payload ? payload.error?.message ?? 'Wallet investigation failed.' : 'Wallet investigation failed.');
+  diagnostic('wallet_investigation', started, 'success', status);
   return payload as WalletInvestigation;
+  } catch (error) {
+    diagnostic('wallet_investigation', started, 'failure', status, status !== undefined && status >= 400 ? 'http_error' : 'network_or_decode');
+    throw error;
+  }
 }

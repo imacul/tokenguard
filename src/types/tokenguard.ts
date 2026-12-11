@@ -134,6 +134,7 @@ export interface AppSettings {
   theme: ThemeMode;
   saveHistory: boolean;
   shareAnalytics: boolean;
+  shareReplay?: boolean;
   currency: DisplayCurrency;
   timestampMode: TimestampMode;
   walletConnected: boolean;

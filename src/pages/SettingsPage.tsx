@@ -103,6 +103,15 @@ export function SettingsPage({
             </div>
 
             <hr className="divider" />
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16 }}>
+              <div>
+                <div style={{ fontSize: 13, fontWeight: 500 }}>Allow masked session replay</div>
+                <div style={{ fontSize: 12, color: 'var(--muted)' }}>Optional recording of navigation and interactions. Text, inputs, reports and history are hidden. Approximately 20% of consenting visits are selected. Turn off anytime.</div>
+              </div>
+              <button type="button" role="switch" aria-label="Allow masked session replay" aria-checked={settings.shareReplay === true} className={`toggle-track ${settings.shareReplay ? 'on' : ''}`} onClick={() => onUpdateSettings({ shareReplay: !settings.shareReplay })}><span className="toggle-thumb" /></button>
+            </div>
+
+            <hr className="divider" />
 
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16 }}>
               <div>
