@@ -49,7 +49,7 @@ const MODAL_CONTENT: Record<ModalTopic, { title: string; body: string[] }> = {
     title: 'Privacy',
     body: [
       'This frontend preview does not connect a wallet or request transaction signatures.',
-      'Optional usage analytics are disabled by default. If you choose to allow them on your first visit or in Settings, Emor sends limited usage events to PostHog including screen visits, limited campaign labels and referral domains, without wallet addresses, search terms or report contents.',
+      'Optional usage analytics are disabled by default. If you choose to allow them on your first visit or in Settings, Emor sends limited usage events to PostHog including screen visits, limited campaign labels, referral domains, request status codes, coarse timing and error categories, without wallet addresses, search terms or report contents.',
       'Optional session replay is separately controlled in Settings, masks inputs and text, and excludes investigation reports and history.',
       'When enabled, investigation history is stored locally in this browser. No backend account or remote history service is connected in this phase.',
     ],
@@ -103,6 +103,17 @@ export default function App() {
   const [selectedArticle, setSelectedArticle] = useState<string | null>(null);
   const [modal, setModal] = useState<ModalTopic | null>(null);
   const timerRef = useRef<number | null>(null);
+  useEffect(() => {
+    const onError = () => capture('emor_diagnostic', { operation: 'runtime', outcome: 'failure', failure: 'runtime_error' });
+    const onRejection = () => capture('emor_diagnostic', { operation: 'runtime', outcome: 'failure', failure: 'unhandled_rejection' });
+    window.addEventListener('error', onError);
+    window.addEventListener('unhandledrejection', onRejection);
+    return () => {
+      window.removeEventListener('error', onError);
+      window.removeEventListener('unhandledrejection', onRejection);
+    };
+  }, []);
+
   useEffect(() => { setReplayConsent(settings.shareReplay === true); }, [settings.shareReplay]);
   const lastAnalyticsScreen = useRef<string | null>(null);
 
