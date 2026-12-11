@@ -1,3 +1,4 @@
+import { diagnostic } from './analytics';
 import type { InvestigationErrorKind, TokenReport, RiskClassification } from '../types/tokenguard';
 
 export type InvestigationResult =
@@ -132,22 +133,28 @@ export async function investigateToken(rawInput: string): Promise<InvestigationR
   const mint = rawInput.trim();
   if (!validMint(mint)) return { ok: false, error: 'invalid_address', mint: mint || '—' };
 
+  const started = performance.now();
+  let status: number | undefined;
   try {
     const response = await fetch('/api/v1/investigations', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ mint }),
     });
+    status = response.status;
     const payload = await response.json() as ApiInvestigation | { error?: { code?: string; message?: string } };
     if (!response.ok) {
+      diagnostic('token_investigation', started, 'failure', status, 'http_error');
       const code = 'error' in payload ? payload.error?.code : undefined;
       const kind: InvestigationErrorKind = code === 'NOT_FOUND' ? 'not_found'
         : code === 'UNSUPPORTED_TOKEN' ? 'unsupported_token'
           : code === 'INVALID_ADDRESS' ? 'invalid_address' : 'api_unavailable';
       return { ok: false, error: kind, mint };
     }
+    diagnostic('token_investigation', started, 'success', status);
     return { ok: true, report: toReport(payload as ApiInvestigation) };
   } catch {
+    diagnostic('token_investigation', started, 'failure', status, 'network_or_decode');
     return { ok: false, error: 'api_unavailable', mint };
   }
 }
