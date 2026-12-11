@@ -1,12 +1,16 @@
 // Deliberately send only explicit, enumerated product events.
 const token = import.meta.env.VITE_POSTHOG_PROJECT_TOKEN;
 const host = import.meta.env.VITE_POSTHOG_HOST || 'https://us.i.posthog.com';
-const events = new Set(['$pageview', 'emor_screen_view', 'emor_token_search_result', 'emor_token_investigation_started', 'emor_token_investigation_result', 'emor_wallet_investigation_started', 'emor_wallet_investigation_result', 'emor_report_export_requested']);
+const events = new Set(['$pageview', 'emor_screen_view', 'emor_token_search_result', 'emor_token_investigation_started', 'emor_token_investigation_result', 'emor_wallet_investigation_started', 'emor_wallet_investigation_result', 'emor_report_export_requested', 'emor_diagnostic']);
 const allowed: Record<string, string[]> = {
   screen: ['home', 'history', 'learn', 'settings', 'loading', 'report', 'wallet-report', 'error'],
   outcome: ['success', 'failure'],
   report_type: ['token', 'wallet'],
   format: ['pdf', 'json'],
+  operation: ['token_search', 'token_investigation', 'wallet_investigation', 'runtime'],
+  failure: ['http_error', 'network_or_decode', 'runtime_error', 'unhandled_rejection'],
+  duration_bucket: ['under_1s', '1_to_3s', '3_to_10s', 'over_10s'],
+  http_status: Array.from({ length: 500 }, (_, i) => String(i + 100)),
 };
 let consent = false;
 let visitor: string | undefined;
@@ -60,4 +64,14 @@ export function capture(event: string, input: Record<string, string> = {}) {
   }).then(response => {
     if (!response.ok) console.warn('[Emor analytics] Event rejected:', event, response.status);
   }).catch(() => { /* Analytics must never interrupt the application. */ });
+}
+
+export function diagnostic(operation: string, started: number, outcome: 'success' | 'failure', status?: number, failure?: string) {
+  const elapsed = performance.now() - started;
+  capture('emor_diagnostic', {
+    operation, outcome,
+    duration_bucket: elapsed < 1000 ? 'under_1s' : elapsed < 3000 ? '1_to_3s' : elapsed < 10000 ? '3_to_10s' : 'over_10s',
+    ...(status !== undefined ? { http_status: String(status) } : {}),
+    ...(failure ? { failure } : {}),
+  });
 }
