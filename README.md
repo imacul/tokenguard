@@ -12,6 +12,20 @@ Emor is designed to communicate **confidence, not certainty**. It reports what w
 - **Web app:** https://emor-solana.vercel.app
 - **GitHub:** https://github.com/imacul/tokenguard
 
+## Screenshots
+
+Live examples captured on December 13, 2026. The reports show point-in-time evidence and are not safety ratings.
+
+### Token investigation: USDC on Solana
+
+![Emor's live USDC report showing the assessment scope, mint authority, freeze authority and SPL Token program](docs/screenshots/token-report.jpg)
+
+### Public wallet investigation: JUP holdings
+
+![Emor's read-only report showing a public Jupiter wallet scoped to the JUP mint, including the returned account, available market context and permission checks](docs/screenshots/wallet-report.jpg)
+
+This example uses the [publicly documented Jupiter Community Cold Multisig](https://discuss.jup.ag/t/jup-minting-and-accountability/464), filtered to the JUP mint. No wallet connection or transaction signing is required.
+
 ## What you can do
 
 ### 1. Investigate a token
@@ -204,7 +218,11 @@ Market and token information provided by CoinGecko is sourced through the CoinGe
 
 Emor is being developed for the **Long Tail: A Solana Hackathon**. The hackathon-period implementation includes the CoinGecko-powered Solana token discovery and market-data integration, on-chain token investigations, public-wallet token-account investigations, evidence and coverage reporting, and report exports.
 
-For an existing repository, the project submission should clearly identify which features and changes were built during the official hackathon period. Keep this section accurate to the actual commit history and submission rules.
+Changes built during the hackathon:
+
+- **December 7:** Added the [read-only public-wallet investigation](https://github.com/imacul/tokenguard/commit/449ef4e) for token-account balances, conditions and permissions.
+- **December 8:** Added [Solana token discovery in the UI](https://github.com/imacul/tokenguard/commit/d3299c0) with [CoinGecko-backed token search](https://github.com/imacul/tokenguard/commit/fe1889e).
+- **December 8:** Added browser PDF export for [token](https://github.com/imacul/tokenguard/commit/81a85f8) and [wallet](https://github.com/imacul/tokenguard/commit/7aebb11) reports.
 
 ## Disclaimer
 
